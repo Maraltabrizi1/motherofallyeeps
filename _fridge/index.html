@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Mother’s desk · Fridge submissions</title>
+<link rel="stylesheet" href="/desk.css">
+<script src="/desk.js" defer></script>
+</head>
+<body>
+<header><div><img width="64" height="64" src="https://motherofallyeeps.com/mom.webp" alt=""><h1>Mother’s desk</h1></div>
+<a href="https://motherofallyeeps.com/#fridge" target="_blank" rel="noopener noreferrer">Open fridge ↗</a></header>
+<main>
+<nav aria-label="Moderation"><button id="waiting" aria-pressed="true">To review</button><button id="live" aria-pressed="false">On the fridge</button><button id="refresh">Refresh</button></nav>
+<p id="hint">Check for real faces, full names, chat, school logos and contact details. Approved pictures, captions and nicknames are public. Unreviewed pictures expire after 30 days.</p>
+<p id="status" role="status">Opening your private inbox…</p>
+<section aria-label="Pictures" id="cards"></section>
+</main>
+<template id="card">
+<article>
+<button class="preview" aria-label="View full picture"><img loading="lazy" alt=""></button>
+<div class="info">
+<small></small>
+<label>Caption<input maxlength="64" required></label>
+<label>Yeeps nickname<input class="by" maxlength="24" placeholder="Anonymous"></label>
+<label>Category<select><option value="art">Yeeps artwork</option><option value="reskins">Custom reskins</option><option value="irl">IRL art</option><option value="family">Family pictures</option></select></label>
+<div class="actions"><button class="approve" disabled>Approve &amp; pin</button><button class="remove">Reject</button></div>
+</div>
+</article>
+</template>
+<dialog id="enlarge"><button aria-label="Close">×</button><img alt="Full submission"></dialog>
+<dialog id="decision"><form method="dialog"><h2></h2><p></p><div class="actions"><button value="cancel" autofocus>Cancel</button><button value="yes" id="yes"></button></div></form></dialog>
+</body></html>

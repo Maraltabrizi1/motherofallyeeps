@@ -30,17 +30,23 @@ $('#theme').onclick=()=>theme(!document.body.classList.contains('night'));
 let entries=original, filter='all', page=0, shown=[], cards=[], focusIndex=0, topZ=10, drag, fetched=false;
 const capacity=5, positions=[[65,17,6],[29,48,-10],[74,47,7],[31,80,7],[74,79,-7]];
 const filters=$('.filters'), board=$('.pins'), light=$('#lightbox'), desk=$('#desk');
+const fan=$('#fan'),fanAPI='https://motherofallyeeps-fridge.vercel.app/api/fridge';
 function setPage(){
-  const isDesk=location.hash==='#post', fridge=isDesk||location.hash==='#fridge';
+  const isDesk=location.hash==='#post',isFan=location.hash==='#submit',fridge=isDesk||isFan||location.hash==='#fridge';
   $('#home').hidden=fridge;$('#fridge').hidden=!fridge;$('#manage').hidden=!fridge;
   all('nav a').forEach(a=>a.removeAttribute('aria-current'));
   $(fridge?'#fridge-link':'#home-link').setAttribute('aria-current','page');
   document.title=fridge?'Mother’s Refrigerator • Mother of All Yeeps':'Mother of All Yeeps';
   if(light.open) light.close();
   if(fridge&&!fetched){fetched=true;loadGallery()}
-  if(isDesk&&!desk.open) desk.showModal();
   if(!isDesk&&desk.open) desk.close();
-  if(!isDesk)window.scrollTo(0,0);
+  if(!isFan&&fan.open)fan.close();
+  if(isDesk&&!desk.open)desk.showModal();
+  if(isFan&&!fan.open){
+    $('#fan-category').value=filter==='all'?'art':filter;
+    fan.showModal();fan.scrollTop=0;
+  }
+  if(!isDesk&&!isFan)window.scrollTo(0,0);
 }
 for(let [key,label] of Object.entries(groups)){
   let b=document.createElement('button');b.textContent=label;b.dataset.key=key;
@@ -49,6 +55,8 @@ for(let [key,label] of Object.entries(groups)){
   if(key!=='all')$('#category').add(new Option(label,key));
 }
 async function loadGallery(){
+  const community=fetch(fanAPI,{signal:AbortSignal.timeout(12000)})
+    .then(r=>r.ok?r.json():null).catch(()=>null);
   try{
     const response=await fetch('./gallery.json',{cache:'no-cache'});
     if(!response.ok)throw Error('Missing gallery');
@@ -62,6 +70,13 @@ async function loadGallery(){
     }
     entries=added.concat(original.slice(1));render();
   }catch{ $('#status').textContent='Showing the original pictures. Reload to check for newer ones.' }
+  const shared=await community;
+  if(Array.isArray(shared)&&shared.length){
+    const approved=shared.filter(p=>p&&/^[0-9a-f-]{36}$/.test(p.id)&&Object.hasOwn(groups,p.key)&&p.key!=='all'&&typeof p.title==='string').map(p=>({
+      key:p.key,src:fanAPI+'?image='+p.id,title:p.title,by:p.by,alt:p.title
+    }));
+    entries=approved.concat(entries);render();
+  }
 }
 function place(b,x,y,angle){
   b.style.left=x+'%';b.style.top=y+'%';b.style.setProperty('--turn',angle+'deg');
@@ -133,7 +148,7 @@ function showPhoto(i,items=shown){
   $('#full').alt=p.alt;$('#full').src=p.src;
   $('.print').classList.toggle('decal',!!p.sticker);
   $('#title').textContent=p.title;
-  $('#type').textContent=groups[p.key]||'Secret freezer stickers';
+  $('#type').textContent=(groups[p.key]||'Secret freezer stickers')+(p.by?' · by '+p.by:'');
   $('#earlier').hidden=$('#later').hidden=album.length<2;
   if(!light.open)light.showModal();
 }
@@ -199,4 +214,87 @@ desk.onclose=()=>{
   preview.removeAttribute('src');preview.hidden=true;
   file.value=caption.value='';update();
   $('#file-note').textContent='The preview stays on your device. Save a clean copy before uploading.';
+};
+
+const submitForm=$('#submission'),pickFile=$('#fan-file'),thumb=$('#fan-preview'),send=$('#send');
+let objectURL='', picture=null, revision=0, submitting=false;
+function fanError(message=''){
+  const error=$('#fan-error');
+  error.textContent=message;error.hidden=!message;
+  if(message)error.scrollIntoView({block:'nearest'});
+}
+function resetPhoto(){
+  revision++;
+  if(objectURL)URL.revokeObjectURL(objectURL);
+  objectURL='';picture=null;thumb.removeAttribute('src');thumb.hidden=true;
+  $('#pick').textContent='Choose a picture';
+}
+async function makeCopy(source){
+  if(source.size>12000000||!['image/jpeg','image/png','image/webp'].includes(source.type))
+    throw Error('Please choose a JPEG, PNG or WebP up to 12 MB.');
+  objectURL=URL.createObjectURL(source);
+  const photo=new Image();photo.src=objectURL;
+  try{await photo.decode()}catch{throw Error('We couldn’t open that picture. Try a JPEG or PNG.')}
+  if(photo.naturalWidth*photo.naturalHeight>48000000||Math.min(photo.naturalWidth,photo.naturalHeight)<32)
+    throw Error('Choose a picture at least 32 pixels on each side and up to 48 megapixels.');
+  const canvas=document.createElement('canvas');
+  for(const limit of [1500,1120,800]){
+    const scale=Math.min(1,limit/Math.max(photo.naturalWidth,photo.naturalHeight));
+    canvas.width=Math.round(photo.naturalWidth*scale);canvas.height=Math.round(photo.naturalHeight*scale);
+    const ctx=canvas.getContext('2d');
+    ctx.drawImage(photo,0,0,canvas.width,canvas.height);
+    const result=canvas.toDataURL('image/webp',.89);
+    if(result.startsWith('data:image/')&&result.length<1940000)return result;
+  }
+  throw Error('Choose a smaller image so we can send it.');
+}
+pickFile.onchange=async()=>{
+  resetPhoto();fanError();
+  const selected=pickFile.files[0],id=revision;
+  if(!selected){send.disabled=false;return}
+  send.disabled=true;$('#pick').textContent='Preparing picture…';
+  try{
+    const clean=await makeCopy(selected);
+    if(revision!==id)return;
+    picture=clean;thumb.src=clean;thumb.hidden=false;
+    $('#pick').textContent='Change picture';
+  }catch(e){
+    if(revision===id){pickFile.value='';resetPhoto();fanError(e.message)}
+  }finally{if(!submitting)send.disabled=false}
+};
+submitForm.onsubmit=async e=>{
+  e.preventDefault();
+  if(submitting)return;
+  fanError();
+  if(!picture)return fanError('Choose a picture and wait for its preview.');
+  const payload={picture,key:$('#fan-category').value,by:$('#fan-by').value.trim(),
+    title:$('#fan-title').value.trim(),permission:$('#fan-permission').checked,website:$('#fan-website').value};
+  if(!payload.title)return fanError('Please add a caption.');
+  if(location.protocol!=='https:')return fanError('Open https://motherofallyeeps.com/#submit before sending a picture.');
+  const current=revision;
+  submitting=true;
+  for(const c of submitForm.elements)c.disabled=true;
+  send.textContent='Sending…';
+  try {
+    const response=await fetch(fanAPI,{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(payload),credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(40000)});
+    const data=await response.json().catch(()=>({}));
+    if(current!==revision)return;
+    if(!response.ok||data.received!==true){
+      fanError(data.error||'Mother’s desk is unavailable. Please try again later.');return;
+    }
+    submitForm.reset();resetPhoto();submitForm.hidden=true;$('#sent').hidden=false;
+    $('#fan-heading').textContent='Thanks for sharing!';
+    fan.scrollTop=0;$('#done').focus();
+  }catch{
+    if(current===revision)fanError('We couldn’t confirm delivery. Check your connection before trying again.');
+  }finally{
+    submitting=false;for(const c of submitForm.elements)c.disabled=false;send.textContent='Send to Mother';
+  }
+};
+$('#done').onclick=()=>fan.close();
+fan.onclose=()=>{
+  if(location.hash==='#submit')history.replaceState(null,'','#fridge');
+  submitForm.reset();resetPhoto();fanError();submitForm.hidden=false;$('#sent').hidden=true;
+  $('#fan-heading').textContent='Submit to Mother’s Fridge';
 };

@@ -15,8 +15,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Caveat:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=3">
-<script src="site.js?v=2" defer></script>
+<link rel="stylesheet" href="style.css?v=4">
+<script src="site.js?v=4" defer></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -69,6 +69,7 @@ Watch on YouTube<svg class="icon"><use href="#diagonal"/></svg></a>
 <h1>Mother’s<br><span>Refrigerator</span></h1>
 <p class="note">Tap a picture for a closer look. Drag the magnets to rearrange the fridge!</p>
 <div class="filters" role="group" aria-label="Filter pictures"></div>
+<a class="send-art" href="#submit"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><rect x="2" y="5" width="16" height="16" rx="3"/><path d="m3 17 4-4 3 3 3-3 5 5M18 1v8m-4-4h8"/><circle cx="8" cy="10" r="1"/></svg>Submit to Mother’s Fridge</a>
 <div class="controls"><button id="reset" class="text-btn">Reset magnets</button><button id="shuffle" class="text-btn">Shuffle</button></div>
 <div class="pages" hidden><button id="prev" aria-label="Previous set"><svg class="icon back"><use href="#forward"/></svg></button><span id="count"></span><button id="next" aria-label="Next set"><svg class="icon"><use href="#forward"/></svg></button></div>
 </div>
@@ -87,9 +88,40 @@ Watch on YouTube<svg class="icon"><use href="#diagonal"/></svg></a>
 <div class="print"><img alt="" id="full"></div>
 <div class="details"><button id="earlier" aria-label="Previous picture"><svg class="icon back"><use href="#forward"/></svg></button><div><h2 id="title"></h2><p id="type"></p></div><button id="later" aria-label="Next picture"><svg class="icon"><use href="#forward"/></svg></button></div>
 </dialog>
+<dialog id="fan" aria-labelledby="fan-heading">
+<button class="x" aria-label="Close">×</button>
+<h2 id="fan-heading">Submit to Mother’s Fridge</h2>
+<form id="submission">
+<p>Mother reviews every picture. Only approved pictures, captions and nicknames go on the public fridge.</p>
+<label class="drop" for="fan-file">
+<img id="fan-preview" alt="Picture preview" hidden>
+<span id="pick">Choose a picture</span><small>JPG, PNG or WebP · Up to 12 MB</small>
+<input id="fan-file" type="file" accept="image/jpeg,image/png,image/webp" required>
+</label>
+<label>Category<select id="fan-category"><option value="art">Yeeps artwork</option><option value="reskins">Custom reskins</option><option value="irl">IRL art</option><option value="family">Family pictures in Yeeps</option></select></label>
+<label>Caption<input id="fan-title" maxlength="64" placeholder="Give your picture a title" required></label>
+<label>Yeeps nickname <small>(optional)</small><input id="fan-by" maxlength="24" autocomplete="off" placeholder="Leave blank to stay anonymous"></label>
+<label hidden>Website<input id="fan-website" tabindex="-1" autocomplete="off"></label>
+<p class="privacy">Artwork and game pictures only. Leave out real faces, real names, contact details and locations. Under 13? Ask a parent or guardian to send it for you.</p>
+<label class="agree"><input id="fan-permission" type="checkbox" required> I’m 13 or older and have permission to share this publicly.</label>
+<p role="alert" id="fan-error" hidden></p>
+<button type="submit" class="mini" id="send">Send to Mother</button>
+<small class="retention">We remove photo metadata. Unreviewed pictures expire after 30 days.</small>
+</form>
+<div id="sent" hidden>
+<img src="approved.webp" alt="" width="138">
+<h3>On Mother’s desk!</h3>
+<p>Your picture is waiting for review. It’ll appear on the fridge only if Mother approves it.</p>
+<button class="mini" id="done">Back to the fridge</button>
+</div>
+</dialog>
 <dialog id="desk" aria-labelledby="desk-heading">
 <button class="x" aria-label="Close">×</button>
 <h2 id="desk-heading">Mother’s desk</h2>
+<a href="#submit" class="mini">Submit to Mother’s Fridge</a>
+<a id="review" class="mini" href="https://motherofallyeeps-fridge-7duc0jogc-sunny-bun-jelly.vercel.app/" target="_blank" rel="noopener noreferrer">Review submissions ↗</a>
+<p>Review is private. Sign in with the owner’s Vercel account.</p>
+<details><summary>Post your own picture via GitHub</summary>
 <p>Only the site owner can publish. Pictures and file names on GitHub are public and can stay in its history. Use pictures you have permission to share.</p>
 <label>Where does it go?<select id="category"></select></label>
 <label>Picture<input id="file" type="file" accept="image/jpeg,image/png,image/webp"></label>
@@ -99,5 +131,6 @@ Watch on YouTube<svg class="icon"><use href="#diagonal"/></svg></a>
 <button id="prepare" class="mini" disabled>1. Save a clean copy</button>
 <a class="mini" id="upload" target="_blank" rel="noopener noreferrer" hidden>2. Upload on GitHub</a>
 <p id="instructions" hidden>Select the saved copy in GitHub and choose <strong>Commit changes</strong> on main. The fridge updates after the site rebuilds.</p>
+</details>
 </dialog>
 </body></html>

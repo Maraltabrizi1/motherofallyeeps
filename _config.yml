@@ -1,2 +1,2 @@
 title: Mother of All Yeeps
-exclude: [README.md]
+exclude: [README.md, _fridge]
