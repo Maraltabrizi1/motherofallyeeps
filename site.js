@@ -1,0 +1,202 @@
+'use strict';
+const $ = sel => document.querySelector(sel);
+const all = sel => [...document.querySelectorAll(sel)];
+const groups = {all:'All pictures',art:'Yeeps artwork',reskins:'Custom reskins',irl:'IRL art',family:'Family pictures'};
+const original = [
+  {src:'pins/family/Family%20portrait.webp',key:'family',title:'Family portrait',alt:'Mother and four Yeeps posing together in the snowy plaza'},
+  {src:'round.webp',key:'art',title:'One more round',alt:'Mother clutching a controller and asking for one more round',sticker:true},
+  {src:'ice.webp',key:'family',title:'Snow day with Sunny',alt:'Sunny in a blue snow dress and red bow in Yeeps'},
+  {src:'costume.webp',key:'irl',title:'Candy stash',alt:'Cutaway design for our real-life blue Yeep costume with a hidden candy pouch'},
+  {src:'approved.webp',key:'art',title:'Mom approved',alt:'Mother giving a thumbs up with a green check mark',sticker:true}
+];
+const ns='http://www.w3.org/2000/svg';
+const sparkles=[[7,20,26],[9,24,12],[22,11,13],[45,17,23],[48,13,11],[3,51,12],[6,63,36],[9,66,14],[26,86,15],[39,79,21],[44,83,10],[52,58,15],[50,67,34],[46,44,15],[55,11,12],[83,21,18],[94,35,36],[96,40,16],[89,52,12],[94,64,20],[81,84,14],[55,88,22],[70,8,10],[60,37,9]];
+sparkles.forEach(([x,y,size],i)=>{
+  let el=document.createElementNS(ns,'svg');
+  el.setAttribute('viewBox','0 0 32 36');
+  el.style.cssText='left:'+x+'%;top:'+y+'%;width:'+size+'px;color:'+(i%7===0?'#fff294':'#fff')+';animation-delay:-'+i*.7+'s';
+  el.innerHTML='<use href="#star"/>';
+  $('#stars').append(el);
+});
+function theme(dark){
+  document.body.classList.toggle('night',dark);
+  $('#theme').setAttribute('aria-pressed',String(dark));
+  $('#theme use').setAttribute('href',dark?'#sun':'#moon');
+  $('#theme').title=dark?'Day mode':'Night mode';
+  try{localStorage.setItem('moay-theme',dark?'night':'day')}catch{}
+}
+try{theme(localStorage.getItem('moay-theme')==='night')}catch{}
+$('#theme').onclick=()=>theme(!document.body.classList.contains('night'));
+let entries=original, filter='all', page=0, shown=[], cards=[], focusIndex=0, topZ=10, drag, fetched=false;
+const capacity=5, positions=[[65,17,6],[29,48,-10],[74,47,7],[31,80,7],[74,79,-7]];
+const filters=$('.filters'), board=$('.pins'), light=$('#lightbox'), desk=$('#desk');
+function setPage(){
+  const isDesk=location.hash==='#post', fridge=isDesk||location.hash==='#fridge';
+  $('#home').hidden=fridge;$('#fridge').hidden=!fridge;$('#manage').hidden=!fridge;
+  all('nav a').forEach(a=>a.removeAttribute('aria-current'));
+  $(fridge?'#fridge-link':'#home-link').setAttribute('aria-current','page');
+  document.title=fridge?'Mother’s Refrigerator • Mother of All Yeeps':'Mother of All Yeeps';
+  if(light.open) light.close();
+  if(fridge&&!fetched){fetched=true;loadGallery()}
+  if(isDesk&&!desk.open) desk.showModal();
+  if(!isDesk&&desk.open) desk.close();
+  if(!isDesk)window.scrollTo(0,0);
+}
+for(let [key,label] of Object.entries(groups)){
+  let b=document.createElement('button');b.textContent=label;b.dataset.key=key;
+  b.onclick=()=>{filter=key;page=0;render()};
+  filters.append(b);
+  if(key!=='all')$('#category').add(new Option(label,key));
+}
+async function loadGallery(){
+  try{
+    const response=await fetch('./gallery.json',{cache:'no-cache'});
+    if(!response.ok)throw Error('Missing gallery');
+    const files=await response.json();
+    const added=[];
+    for(let path of files){
+      const match=/^\/pins\/(art|reskins|irl|family)\/([^/]+)\.(jpe?g|webp|png|avif)$/i.exec(path);
+      if(!match)continue;
+      const key=match[1],title=match[2].replace(/^\d{13}--/,'').replace(/[_-]+/g,' ').trim()||groups[key];
+      added.push({src:'pins/'+key+'/'+encodeURIComponent(match[2]+'.'+match[3]),key,title,alt:title});
+    }
+    entries=added.concat(original.slice(1));render();
+  }catch{ $('#status').textContent='Showing the original pictures. Reload to check for newer ones.' }
+}
+function place(b,x,y,angle){
+  b.style.left=x+'%';b.style.top=y+'%';b.style.setProperty('--turn',angle+'deg');
+}
+function arrange(shuffle=false){
+  let points=positions.map(p=>p.slice());
+  if(shuffle)for(let i=points.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[points[i],points[j]]=[points[j],points[i]]}
+  cards.forEach((b,i)=>{b.style.zIndex=i+1;place(b,...points[i])});
+  if(cards.length&&shuffle)$('#status').textContent='Magnets shuffled.';
+}
+function render(){
+  drag=null;board.replaceChildren();cards=[];
+  shown=entries.filter(p=>filter==='all'||p.key===filter);
+  const count=Math.max(1,Math.ceil(shown.length/capacity));page=Math.min(page,count-1);
+  all('.filters button').forEach(b=>b.setAttribute('aria-pressed',String(filter===b.dataset.key)));
+  $('.empty').hidden=shown.length>0;$('.pages').hidden=count<=1;
+  $('#count').textContent=(page+1)+' / '+count;
+  $('#status').textContent=shown.length+' pictures in '+groups[filter]+'. Set '+(page+1)+' of '+count+'.';
+  all('.controls button,.bottom .handle').forEach(b=>b.disabled=!shown.length);
+  const batch=shown.slice(page*capacity,(page+1)*capacity);
+  batch.forEach((photo,i)=>{
+    const b=document.createElement('button'),img=new Image(),caption=document.createElement('span');
+    b.className='pin'+(photo.sticker?' sticker':'');
+    b.setAttribute('aria-label','View '+photo.title);b.title='Open picture or drag to move. Use arrow keys to move.';
+    img.src=photo.src;img.alt=photo.alt;img.draggable=false;
+    caption.textContent=photo.title;
+    if(!photo.sticker)b.append(document.createElement('i'));
+    b.append(img);if(!photo.sticker)b.append(caption);
+    addMoving(b,()=>showPhoto(page*capacity+i));
+    board.append(b);cards.push(b);
+  });
+  arrange();
+}
+function moveCard(b,x,y){
+  const xPad=Math.max(18,50*b.offsetWidth/board.clientWidth+3);
+  const yPad=Math.max(14,50*b.offsetHeight/board.clientHeight+2);
+  const clip=(v,pad)=>Math.min(100-pad,Math.max(pad,v));
+  b.style.left=clip(x,xPad)+'%';b.style.top=clip(y,yPad)+'%';
+}
+function addMoving(b,open){
+  let moved=false;
+  b.onpointerdown=e=>{
+    if(!e.isPrimary||e.button!==0)return;
+    moved=false;b.setPointerCapture(e.pointerId);
+    drag={id:e.pointerId,b,x:e.clientX,y:e.clientY,left:parseFloat(b.style.left),top:parseFloat(b.style.top)};
+    b.style.zIndex=++topZ;
+  };
+  b.onpointermove=e=>{
+    if(drag?.b!==b||e.pointerId!==drag.id)return;
+    let dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(!moved&&Math.hypot(dx,dy)<6)return;
+    moved=true;b.classList.add('drag');
+    moveCard(b,drag.left+dx*100/board.clientWidth,drag.top+dy*100/board.clientHeight);
+  };
+  b.onlostpointercapture=b.onpointercancel=b.onpointerup=()=>{if(drag?.b===b)drag=null;b.classList.remove('drag')};
+  b.onclick=e=>{if(!moved||e.detail===0)open();moved=false};
+  b.onkeydown=e=>{
+    let dir={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+    if(!dir)return;
+    e.preventDefault();b.style.zIndex=++topZ;
+    moveCard(b,parseFloat(b.style.left)+3*dir[0],parseFloat(b.style.top)+3*dir[1]);
+  };
+}
+const treats=['love','peek','cool','mom'].map((n,i)=>({src:n+'.webp',title:['Sending hugs!','I see you!','Too cool','Mom’s here!'][i],alt:'A MotherOfAllYeeps sticker',key:'secret',sticker:true}));
+let album=[];
+function showPhoto(i,items=shown){
+  album=items;focusIndex=(i+album.length)%album.length;
+  let p=album[focusIndex];
+  $('#full').alt=p.alt;$('#full').src=p.src;
+  $('.print').classList.toggle('decal',!!p.sticker);
+  $('#title').textContent=p.title;
+  $('#type').textContent=groups[p.key]||'Secret freezer stickers';
+  $('#earlier').hidden=$('#later').hidden=album.length<2;
+  if(!light.open)light.showModal();
+}
+$('#earlier').onclick=()=>showPhoto(focusIndex-1,album);
+$('#later').onclick=()=>showPhoto(focusIndex+1,album);
+light.onkeydown=e=>{if(e.key==='ArrowLeft')$('#earlier').click();if(e.key==='ArrowRight')$('#later').click()};
+all('dialog').forEach(d=>{
+  d.querySelector('.x').onclick=()=>d.close();
+  d.onclick=e=>{if(e.target===d){let r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}};
+});
+$('#reset').onclick=()=>{arrange();$('#status').textContent='Magnets reset.'};
+$('#shuffle').onclick=$('.bottom .handle').onclick=()=>arrange(true);
+$('.top .handle').onclick=()=>showPhoto(Math.floor(Math.random()*treats.length),treats);
+function changePage(delta){const count=Math.ceil(shown.length/capacity);page=(page+delta+count)%count;render()}
+$('#prev').onclick=()=>changePage(-1);$('#next').onclick=()=>changePage(1);
+render();
+window.addEventListener('hashchange',setPage);setPage();
+
+const file=$('#file'),caption=$('#caption'),preview=$('#preview'),prepare=$('#prepare'),upload=$('#upload'),category=$('#category');
+let saveURL,change=0;
+function update(){
+  change++;upload.hidden=$('#instructions').hidden=true;
+  prepare.disabled=!file.files.length||!caption.value.trim()||preview.hidden;
+  if(saveURL){URL.revokeObjectURL(saveURL);saveURL=null}
+}
+category.onchange=caption.oninput=update;
+file.onchange=async()=>{
+  if(preview.src)URL.revokeObjectURL(preview.src);
+  preview.hidden=true;update();
+  const f=file.files[0];if(!f)return;
+  if(f.size>25000000||!['image/jpeg','image/webp','image/png'].includes(f.type)){
+    $('#file-note').textContent='Choose a JPEG, PNG or WebP under 25 MB.';return;
+  }
+  const src=URL.createObjectURL(f);preview.src=src;
+  try{await preview.decode();if(preview.src!==src)return;
+    if(preview.naturalWidth*preview.naturalHeight>64000000)throw Error();
+    preview.hidden=false;
+    $('#file-note').textContent='Preview only. Save a copy to remove location metadata and add the caption to the file name.';
+    update();
+  }catch{if(preview.src===src)$('#file-note').textContent='Can’t read that picture. Try a smaller JPEG or PNG.'}
+};
+prepare.onclick=()=>{
+  const title=caption.value.normalize('NFC').trim().replace(/[^\p{L}\p{N} ’'!()-]+/gu,' ').trim();
+  if(!title){$('#file-note').textContent='Use letters or numbers in the caption.';return}
+  const canvas=document.createElement('canvas'),ratio=Math.min(1,1920/Math.max(preview.naturalWidth,preview.naturalHeight));
+  canvas.width=Math.max(1,Math.round(preview.naturalWidth*ratio));canvas.height=Math.max(1,Math.round(preview.naturalHeight*ratio));
+  canvas.getContext('2d').drawImage(preview,0,0,canvas.width,canvas.height);
+  update();const id=change;
+  canvas.toBlob(blob=>{
+    if(change!==id)return;
+    if(!blob){$('#file-note').textContent='Couldn’t save this picture. Please try a smaller image.';return}
+    const a=document.createElement('a');
+    a.href=saveURL=URL.createObjectURL(blob);
+    a.download=Date.now()+'--'+title+'.'+(blob.type==='image/webp'?'webp':'png');a.click();
+    upload.href='https://github.com/Maraltabrizi1/motherofallyeeps/upload/main/pins/'+category.value;
+    upload.hidden=$('#instructions').hidden=false;
+    $('#file-note').textContent='Ready to upload to '+groups[category.value]+'. Use the copy named “'+a.download+'”.';
+  },'image/webp',.9);
+};
+desk.onclose=()=>{
+  if(location.hash==='#post') history.replaceState(null,'','#fridge');
+  if(preview.src)URL.revokeObjectURL(preview.src);
+  preview.removeAttribute('src');preview.hidden=true;
+  file.value=caption.value='';update();
+  $('#file-note').textContent='The preview stays on your device. Save a clean copy before uploading.';
+};

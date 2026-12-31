@@ -1,0 +1,16 @@
+---
+layout: null
+---
+[
+{% assign images = site.static_files | sort: "name" | reverse %}
+{% assign first = true %}
+{% for file in images %}
+  {% assign ext = file.extname | downcase %}
+  {% if file.path contains '/pins/' %}
+  {% if ext == '.jpeg' or ext == '.jpg' or ext == '.webp' or ext == '.png' or ext == '.avif' %}
+    {% unless first %},{% endunless %}{{ file.path | jsonify }}
+    {% assign first = false %}
+  {% endif %}
+  {% endif %}
+{% endfor %}
+]
