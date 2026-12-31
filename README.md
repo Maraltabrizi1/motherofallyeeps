@@ -10,7 +10,13 @@
 
 Open [Mother’s desk](https://motherofallyeeps.com/#post), select **Review submissions** and sign in to Vercel with the authorized account. Select a picture to inspect it at full size. Check the image and edit the caption, nickname and category before selecting **Approve & pin**. Confirm the public post, then refresh the fridge after a few seconds. **Reject** deletes the private submission. **On the fridge** lets you remove approved fan pictures.
 
-Pending pictures and captions expire after 30 days. Keep Vercel Authentication enabled and keep project access private. Do not create share links for the protected review deployment or grant fan requests for access. Fans only need the public submission link.
+Pending pictures and captions expire after 90 days. Keep Vercel Authentication enabled and keep project access private. Do not create share links for the protected review deployment or grant fan requests for access. Fans only need the public submission link.
+
+## Award a Golden Magnet
+
+Approve a fan’s gadget or reskin in the review inbox. Choose **On the fridge**, pick the month beneath the creation and select **Award Golden Magnet**. Confirm to add the frame to the [Hall of Fame](https://motherofallyeeps.com/#hall). The creation stays on the fridge with a gold magnet. Only one creation can win each month. **Remove award** frees that month without deleting the picture. The award does not trigger purchases or post videos.
+
+Use the hall arrows, the left and right keys, or a swipe to move. Select a frame to see the entire picture and credit. Individual winner links use the month, for example `#hall-2027-01`.
 
 ## Pin a new picture directly
 

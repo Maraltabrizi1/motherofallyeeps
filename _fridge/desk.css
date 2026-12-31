@@ -29,4 +29,7 @@ dialog{max-width:min(420px,92vw)}dialog::backdrop{background:#27052fbb;backdrop-
 #enlarge{max-width:94vw;padding:7px}#enlarge img{display:block;max-width:90vw;max-height:84vh;border-radius:18px}
 #enlarge button{position:absolute;right:10px;top:10px;font-size:24px;line-height:1.1}
 [hidden]{display:none!important}
+.prize{background:#fff1c6;border:1px solid #e6bb42;border-radius:14px;padding:5px 14px 14px;margin-top:16px}
+.prize .award{font-size:15px;background:var(--yellow)}.prize a{display:inline-block;margin:10px 0 0 8px}
+.prize input:disabled{background:white}
 @media(max-width:680px){header{padding:18px 0}header img{width:39px;height:auto}header div{gap:4px}header a{font-size:14px}nav{gap:7px}button{font-size:14px;padding:9px 11px}article:only-child{display:block}article:only-child img{height:250px}#refresh{margin-left:0}}

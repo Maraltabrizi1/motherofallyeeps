@@ -15,8 +15,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Caveat:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=4">
-<script src="site.js?v=4" defer></script>
+<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="hall.css?v=1">
+<script src="hall.js?v=1" defer></script>
+<script src="site.js?v=5" defer></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -37,6 +39,7 @@
 <nav aria-label="Main">
 <a href="#home" id="home-link"><svg class="icon"><use href="#home-icon"/></svg>Home</a>
 <a href="#fridge" id="fridge-link"><svg class="icon"><use href="#fridge-icon"/></svg><span class="long">Mother’s Refrigerator</span><span class="short">Fridge</span></a>
+<a href="#hall" id="hall-link" aria-label="Hall of Fame"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v5c0 9-12 9-12 0zM6 6H2c0 5 2 6 5 6m11-6h4q0 6-5 6M12 16v5m-4 0h8"/></svg><span class="long">Hall of Fame</span><span class="short">Hall</span></a>
 <button id="theme" aria-label="Night mode" aria-pressed="false" title="Night mode"><svg class="icon"><use href="#moon"/></svg></button>
 </nav>
 </header>
@@ -81,7 +84,32 @@ Watch on YouTube<svg class="icon"><use href="#diagonal"/></svg></a>
 </div>
 <span id="status" class="sr" role="status"></span>
 </section>
+<section id="hall" hidden aria-labelledby="hall-name">
+<div id="hall-room">
+<div id="hall-ceiling"></div>
+<div id="hall-floor"></div>
+<div id="hall-scene" aria-hidden="true"></div>
+<div class="hall-shade"></div>
+<h1 id="hall-name">Hall of Fame</h1>
+<p id="hall-status" class="sr" aria-live="polite" aria-atomic="true"></p>
+<div class="hall-controls">
+<button id="hall-prev" aria-label="Previous frame" aria-keyshortcuts="ArrowLeft"><svg class="icon back"><use href="#forward"/></svg></button>
+<button id="hall-open"><span>View frame</span> <small id="hall-count"></small></button>
+<button id="hall-next" aria-label="Next frame" aria-keyshortcuts="ArrowRight"><svg class="icon"><use href="#forward"/></svg></button>
+</div>
+</div>
+</section>
 </main>
+<dialog id="exhibit" aria-labelledby="exhibit-name">
+<button class="x" aria-label="Close">×</button>
+<div class="exhibit-picture"><img id="exhibit-image" alt=""></div>
+<div class="exhibit-copy">
+<p id="exhibit-date"></p>
+<h2 id="exhibit-name"></h2>
+<p id="exhibit-credit"></p>
+<a class="mini" id="hall-enter" href="#submit-gadget">Submit a creation</a>
+</div>
+</dialog>
 <footer><span>© 2026 MotherOfAllYeeps</span><span class="divider"></span><span>Unofficial fan site</span><a id="manage" href="#post" hidden>Mother’s desk</a></footer>
 <dialog id="lightbox" aria-labelledby="title">
 <button class="x" aria-label="Close">×</button>
@@ -98,7 +126,8 @@ Watch on YouTube<svg class="icon"><use href="#diagonal"/></svg></a>
 <span id="pick">Choose a picture</span><small>JPG, PNG or WebP · Up to 12 MB</small>
 <input id="fan-file" type="file" accept="image/jpeg,image/png,image/webp" required>
 </label>
-<label>Category<select id="fan-category"><option value="art">Yeeps artwork</option><option value="reskins">Custom reskins</option><option value="irl">IRL art</option><option value="family">Family pictures in Yeeps</option></select></label>
+<label>Category<select id="fan-category"><option value="art">Yeeps artwork</option><option value="gadgets">Custom gadgets</option><option value="reskins">Custom reskins</option><option value="irl">IRL art</option><option value="family">Family pictures in Yeeps</option></select></label>
+<p id="fan-gold" hidden>Mother picks a gadget or reskin each month for the Golden Magnet. Winners get a frame in the Hall of Fame.</p>
 <label>Caption<input id="fan-title" maxlength="64" placeholder="Give your picture a title" required></label>
 <label>Yeeps nickname <small>(optional)</small><input id="fan-by" maxlength="24" autocomplete="off" placeholder="Leave blank to stay anonymous"></label>
 <label hidden>Website<input id="fan-website" tabindex="-1" autocomplete="off"></label>
@@ -106,7 +135,7 @@ Watch on YouTube<svg class="icon"><use href="#diagonal"/></svg></a>
 <label class="agree"><input id="fan-permission" type="checkbox" required> I have permission to share this publicly</label>
 <p role="alert" id="fan-error" hidden></p>
 <button type="submit" class="mini" id="send">Send to Mother</button>
-<small class="retention">We remove photo metadata. Unreviewed pictures expire after 30 days.</small>
+<small class="retention">We remove photo metadata. Unreviewed pictures expire after 90 days.</small>
 </form>
 <div id="sent" hidden>
 <img src="approved.webp" alt="" width="138">
@@ -119,7 +148,7 @@ Watch on YouTube<svg class="icon"><use href="#diagonal"/></svg></a>
 <button class="x" aria-label="Close">×</button>
 <h2 id="desk-heading">Mother’s desk</h2>
 <a href="#submit" class="mini">Submit to Mother’s Fridge</a>
-<a id="review" class="mini" href="https://motherofallyeeps-fridge-7duc0jogc-sunny-bun-jelly.vercel.app/" target="_blank" rel="noopener noreferrer">Review submissions ↗</a>
+<a id="review" class="mini" href="https://motherofallyeeps-fridge-f38s12pku-sunny-bun-jelly.vercel.app/" target="_blank" rel="noopener noreferrer">Review submissions ↗</a>
 <p>Review is private. Sign in with the owner’s Vercel account.</p>
 <details><summary>Post your own picture via GitHub</summary>
 <p>Only the site owner can publish. Pictures and file names on GitHub are public and can stay in its history. Use pictures you have permission to share.</p>

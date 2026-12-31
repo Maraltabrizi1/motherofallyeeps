@@ -1,7 +1,7 @@
 'use strict';
 const $ = sel => document.querySelector(sel);
 const all = sel => [...document.querySelectorAll(sel)];
-const groups = {all:'All pictures',art:'Yeeps artwork',reskins:'Custom reskins',irl:'IRL art',family:'Family pictures'};
+const groups = {all:'All pictures',art:'Yeeps artwork',gadgets:'Custom gadgets',reskins:'Custom reskins',irl:'IRL art',family:'Family pictures'};
 const original = [
   {src:'pins/family/Family%20portrait.webp',key:'family',title:'Family portrait',alt:'Mother and four Yeeps posing together in the snowy plaza'},
   {src:'round.webp',key:'art',title:'One more round',alt:'Mother clutching a controller and asking for one more round',sticker:true},
@@ -31,19 +31,27 @@ let entries=original, filter='all', page=0, shown=[], cards=[], focusIndex=0, to
 const capacity=5, positions=[[65,17,6],[29,48,-10],[74,47,7],[31,80,7],[74,79,-7]];
 const filters=$('.filters'), board=$('.pins'), light=$('#lightbox'), desk=$('#desk');
 const fan=$('#fan'),fanAPI='https://motherofallyeeps-fridge.vercel.app/api/fridge';
+function prizeNote(){$('#fan-gold').hidden=!['reskins','gadgets'].includes($('#fan-category').value)}
+$('#fan-category').onchange=prizeNote;
 function setPage(){
-  const isDesk=location.hash==='#post',isFan=location.hash==='#submit',fridge=isDesk||isFan||location.hash==='#fridge';
-  $('#home').hidden=fridge;$('#fridge').hidden=!fridge;$('#manage').hidden=!fridge;
+  const isDesk=location.hash==='#post',isFan=['#submit','#submit-gadget'].includes(location.hash),fridge=isDesk||isFan||location.hash==='#fridge';
+  const hall=/^#hall(?:-\d{4}-\d{2})?$/.test(location.hash);
+  $('#home').hidden=fridge||hall;$('#fridge').hidden=!fridge;$('#manage').hidden=!fridge;
+  document.body.classList.toggle('in-hall',hall);
+  $('#hall').hidden=!hall;
+  if($('#exhibit').open)$('#exhibit').close();
+  if(hall)hallOfFame.open(location.hash.slice(6));else hallOfFame.leave();
   all('nav a').forEach(a=>a.removeAttribute('aria-current'));
-  $(fridge?'#fridge-link':'#home-link').setAttribute('aria-current','page');
-  document.title=fridge?'Mother’s Refrigerator • Mother of All Yeeps':'Mother of All Yeeps';
+  $(hall?'#hall-link':fridge?'#fridge-link':'#home-link').setAttribute('aria-current','page');
+  document.title=hall?'Hall of Fame • Mother of All Yeeps':fridge?'Mother’s Refrigerator • Mother of All Yeeps':'Mother of All Yeeps';
   if(light.open) light.close();
-  if(fridge&&!fetched){fetched=true;loadGallery()}
+  if((fridge||hall)&&!fetched){fetched=true;loadGallery()}
   if(!isDesk&&desk.open) desk.close();
   if(!isFan&&fan.open)fan.close();
   if(isDesk&&!desk.open)desk.showModal();
   if(isFan&&!fan.open){
-    $('#fan-category').value=filter==='all'?'art':filter;
+    $('#fan-category').value=location.hash==='#submit-gadget'?'gadgets':filter==='all'?'art':filter;
+    prizeNote();
     fan.showModal();fan.scrollTop=0;
   }
   if(!isDesk&&!isFan)window.scrollTo(0,0);
@@ -63,7 +71,7 @@ async function loadGallery(){
     const files=await response.json();
     const added=[];
     for(let path of files){
-      const match=/^\/pins\/(art|reskins|irl|family)\/([^/]+)\.(jpe?g|webp|png|avif)$/i.exec(path);
+      const match=/^\/pins\/(art|gadgets|reskins|irl|family)\/([^/]+)\.(jpe?g|webp|png|avif)$/i.exec(path);
       if(!match)continue;
       const key=match[1],title=match[2].replace(/^\d{13}--/,'').replace(/[_-]+/g,' ').trim()||groups[key];
       added.push({src:'pins/'+key+'/'+encodeURIComponent(match[2]+'.'+match[3]),key,title,alt:title});
@@ -73,9 +81,10 @@ async function loadGallery(){
   const shared=await community;
   if(Array.isArray(shared)&&shared.length){
     const approved=shared.filter(p=>p&&/^[0-9a-f-]{36}$/.test(p.id)&&Object.hasOwn(groups,p.key)&&p.key!=='all'&&typeof p.title==='string').map(p=>({
-      key:p.key,src:fanAPI+'?image='+p.id,title:p.title,by:p.by,alt:p.title
+      key:p.key,src:fanAPI+'?image='+p.id,title:p.title,by:p.by,alt:p.title,award:/^20\d{2}-(0[1-9]|1[0-2])$/.test(p.award)?p.award:null
     }));
     entries=approved.concat(entries);render();
+    hallOfFame.update(approved.filter(p=>p.award));
   }
 }
 function place(b,x,y,angle){
@@ -103,7 +112,10 @@ function render(){
     b.setAttribute('aria-label','View '+photo.title);b.title='Open picture or drag to move. Use arrow keys to move.';
     img.src=photo.src;img.alt=photo.alt;img.draggable=false;
     caption.textContent=photo.title;
-    if(!photo.sticker)b.append(document.createElement('i'));
+    if(photo.award){
+      const gold=document.createElement('img');gold.src='golden-magnet.webp';gold.className='won';gold.alt='Golden Magnet winner';
+      b.setAttribute('aria-label','View Golden Magnet winner '+photo.title);b.append(gold);
+    }else if(!photo.sticker)b.append(document.createElement('i'));
     b.append(img);if(!photo.sticker)b.append(caption);
     addMoving(b,()=>showPhoto(page*capacity+i));
     board.append(b);cards.push(b);
@@ -149,6 +161,10 @@ function showPhoto(i,items=shown){
   $('.print').classList.toggle('decal',!!p.sticker);
   $('#title').textContent=p.title;
   $('#type').textContent=(groups[p.key]||'Secret freezer stickers')+(p.by?' · by '+p.by:'');
+  if(p.award){
+    const a=document.createElement('a');a.href='#hall-'+p.award;a.textContent='View in Hall of Fame';a.className='hall-winner';
+    $('#type').append(a);
+  }
   $('#earlier').hidden=$('#later').hidden=album.length<2;
   if(!light.open)light.showModal();
 }
@@ -294,7 +310,7 @@ submitForm.onsubmit=async e=>{
 };
 $('#done').onclick=()=>fan.close();
 fan.onclose=()=>{
-  if(location.hash==='#submit')history.replaceState(null,'','#fridge');
+  if(['#submit','#submit-gadget'].includes(location.hash))history.replaceState(null,'','#fridge');
   submitForm.reset();resetPhoto();fanError();submitForm.hidden=false;$('#sent').hidden=true;
   $('#fan-heading').textContent='Submit to Mother’s Fridge';
 };

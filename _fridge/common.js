@@ -13,7 +13,7 @@ export function safeText(value, max, required=false) {
   return t;
 }
 export function fields(d) {
-  if (!['art','reskins','irl','family'].includes(d.key)) throw new Problem(400,'Choose a category.');
+  if (!['art','reskins','gadgets','irl','family'].includes(d.key)) throw new Problem(400,'Choose a category.');
   return {key:d.key, title:safeText(d.title,64,true), by:safeText(d.by,24)};
 }
 export class Problem extends Error {

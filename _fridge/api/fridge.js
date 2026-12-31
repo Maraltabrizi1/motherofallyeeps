@@ -33,8 +33,8 @@ async function send(req){
     if(/exist|overwrite/i.test(e.message))throw new Problem(429,'Please wait a moment before sending another picture.');
     throw e;
   }
-  await put('inbox/'+id+'.webp',pic,{...imageType,ttlDays:30});
-  await put('queue/'+id+'.json',JSON.stringify({id,created,...meta}),{...jsonType,ttlDays:30});
+  await put('inbox/'+id+'.webp',pic,{...imageType,ttlDays:90});
+  await put('queue/'+id+'.json',JSON.stringify({id,created,...meta}),{...jsonType,ttlDays:90});
   return reply({received:true},201);
 }
 
@@ -50,7 +50,7 @@ async function route(req){
   }
   if(query.size)throw new Problem(404,'Not found.');
   const {value}=await gallery();
-  const res=reply(value.map(({id,title,by,key})=>({id,title,by,key})));
+  const res=reply(value.map(({id,title,by,key,award})=>({id,title,by,key,...(award?{award}:{})})));
   res.headers.set('Cache-Control','public, max-age=0, s-maxage=15');
   return res;
 }

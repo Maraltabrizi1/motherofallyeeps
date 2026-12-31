@@ -1,0 +1,125 @@
+'use strict';
+const hallOfFame=(()=>{
+  const find=s=>document.querySelector(s);
+  const room=find('#hall-room'), scene=find('#hall-scene'), detail=find('#exhibit');
+  const intro={
+    id:'prize',title:'The Golden Magnet',credit:'Mother’s monthly award',src:'golden-magnet.webp',
+    note:'Every month, Mother picks one custom gadget or reskin. The winning creation gets a golden magnet on the fridge and a frame in this hall.'
+  };
+  const judge={
+    id:'mother',title:'Mother of All Yeeps',credit:'Meet your judge',src:'mother.webp',
+    note:'“Show me the gadget I didn’t know I needed, or a reskin so funny I have to try it.”'
+  };
+  const entry={
+    id:'entry',title:'Your creation here',credit:'Gadgets & reskins',src:'fridge.webp',
+    note:'Take a clear screenshot of your original creation in Yeeps. Send it to Mother’s Fridge under Custom gadgets or Custom reskins. Add your Yeeps nickname if you’d like credit.'
+  };
+  let route='',active=false,items=[intro,entry,judge],focus=0,position=0,raf=0,panels=new Map(),gesture,swiped=false;
+  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+  const wrap=n=>((n%items.length)+items.length)%items.length;
+  const month=key=>new Date(key+'-01T12:00:00Z').toLocaleString('en-US',{month:'long',year:'numeric',timeZone:'UTC'});
+  function panel(i){
+    const item=items[wrap(i)];
+    const el=document.createElement('div');
+    el.className='bay';el.dataset.index=i;
+    el.innerHTML='<div class="wall"><div class="canvas"><img draggable="false" alt=""></div><div class="brass"><b></b><span></span></div></div><div class="barrier"><i></i><span></span><i></i></div>';
+    el.querySelector('img').src=item.src;
+    el.querySelector('.canvas').classList.add(item.award?'winner':item.id);
+    el.querySelector('b').textContent=item.title;
+    el.querySelector('.brass span').textContent=item.credit;
+    scene.append(el);panels.set(i,el);
+    return el;
+  }
+  function draw(){
+    const first=Math.ceil(position-1.92),last=Math.floor(position+1.92);
+    for(const [k,el] of panels)if(k<first||k>last){el.remove();panels.delete(k)}
+    for(let i=first;i<=last;i++){
+      const d=i-position,el=panels.get(i)||panel(i);
+      // Each wall spans one side of a twelve-sided room. Rotate around its centre.
+      el.style.transform='translateZ(var(--radius)) rotateY('+(-30*d)+'deg) translateZ(calc(-1 * var(--radius)))';
+      el.style.setProperty('--shade',Math.min(.67,Math.abs(d)*.32));
+      el.classList.toggle('current',i===focus);
+    }
+    find('#hall-floor').style.setProperty('--slide',(-position*100)+'%');
+  }
+  function describe(){
+    const current=items[wrap(focus)];
+    find('#hall-status').textContent=current.title+'. '+current.credit+'. Frame '+(wrap(focus)+1)+' of '+items.length+'.';
+    find('#hall-count').textContent=(wrap(focus)+1)+' / '+items.length;
+    find('#hall-open').setAttribute('aria-label','View frame: '+current.title);
+  }
+  function reset(n){
+    cancelAnimationFrame(raf);raf=0;scene.replaceChildren();panels.clear();
+    focus=position=Math.max(0,n);describe();draw();
+  }
+  function move(amount){
+    if(!active||detail.open)return;
+    cancelAnimationFrame(raf);
+    const start=position;
+    focus+=amount;
+    if(Math.abs(focus-position)>2)position=focus-amount;
+    const from=Math.abs(focus-start)>2?position:start;
+    describe();
+    const t0=performance.now();
+    function tick(now){
+      const u=reduced.matches?1:Math.min(1,(now-t0)/650);
+      position=from+(focus-from)*(.5-.5*Math.cos(Math.PI*u));
+      draw();
+      if(u<1)raf=requestAnimationFrame(tick);
+      else{raf=0;position=focus}
+    }
+    tick(t0);
+  }
+  function show(){
+    const item=items[wrap(focus)];
+    const img=find('#exhibit-image');
+    img.src=item.src;img.alt=item.title;
+    find('#exhibit-date').textContent=item.award?month(item.award)+' · Golden Magnet winner':item.credit;
+    find('#exhibit-name').textContent=item.title;
+    find('#exhibit-credit').textContent=item.award?
+      (item.by?'Created by '+item.by:'Anonymous creator')+' · '+(item.key==='gadgets'?'Custom gadget':'Custom reskin'):item.note;
+    find('#hall-enter').textContent=item.award?'Submit your own creation':'Submit a creation';
+    detail.showModal();
+  }
+  find('#hall-open').onclick=show;
+  find('#hall-prev').onclick=()=>move(-1);
+  find('#hall-next').onclick=()=>move(1);
+  document.addEventListener('keydown',e=>{
+    if(!active||e.altKey||e.ctrlKey||e.metaKey||detail.open||e.defaultPrevented)return;
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(e.key==='ArrowRight'?1:-1)}
+  });
+  scene.onclick=e=>{
+    if(swiped||raf)return;
+    const el=e.target.closest('.bay');if(!el)return;
+    const diff=Number(el.dataset.index)-focus;
+    if(diff)move(Math.sign(diff));else show();
+  };
+  room.addEventListener('pointerdown',e=>{
+    swiped=false;
+    if(!e.isPrimary||e.button!==0||e.target.closest('button,a'))return;
+    gesture={x:e.clientX,y:e.clientY,id:e.pointerId};
+  });
+  room.addEventListener('pointerup',e=>{
+    if(!gesture||gesture.id!==e.pointerId)return;
+    const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;gesture=null;
+    if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.4){swiped=true;move(dx<0?1:-1)}
+  });
+  room.addEventListener('pointercancel',()=>{gesture=null});
+  function start(){
+    const selected=route?items.findIndex(t=>t.award===route):0;
+    reset(selected);
+  }
+  return {
+    open(target){active=true;route=target;start()},
+    leave(){if(!active)return;active=false;cancelAnimationFrame(raf);raf=0;scene.replaceChildren();panels.clear()},
+    update(rows){
+      const current=items[wrap(focus)].id;
+      const winners=rows.sort((a,b)=>b.award.localeCompare(a.award)).map(p=>({...p,id:p.award,credit:month(p.award)+' · '+(p.by||'Anonymous')}));
+      items=[...winners,intro,entry,judge];
+      if(active){
+        if(route||current===intro.id&&!detail.open)start();
+        else reset(items.findIndex(t=>t.id===current));
+      }
+    }
+  };
+})();

@@ -13,7 +13,7 @@
 <a href="https://motherofallyeeps.com/#fridge" target="_blank" rel="noopener noreferrer">Open fridge ↗</a></header>
 <main>
 <nav aria-label="Moderation"><button id="waiting" aria-pressed="true">To review</button><button id="live" aria-pressed="false">On the fridge</button><button id="refresh">Refresh</button></nav>
-<p id="hint">Check for real faces, full names, chat, school logos and contact details. Approved pictures, captions and nicknames are public. Unreviewed pictures expire after 30 days.</p>
+<p id="hint">Check for real faces, full names, chat, school logos and contact details. Approved pictures, captions and nicknames are public. Unreviewed pictures expire after 90 days.</p>
 <p id="status" role="status">Opening your private inbox…</p>
 <section aria-label="Pictures" id="cards"></section>
 </main>
@@ -24,7 +24,12 @@
 <small></small>
 <label>Caption<input maxlength="64" required></label>
 <label>Yeeps nickname<input class="by" maxlength="24" placeholder="Anonymous"></label>
-<label>Category<select><option value="art">Yeeps artwork</option><option value="reskins">Custom reskins</option><option value="irl">IRL art</option><option value="family">Family pictures</option></select></label>
+<label>Category<select><option value="art">Yeeps artwork</option><option value="gadgets">Custom gadgets</option><option value="reskins">Custom reskins</option><option value="irl">IRL art</option><option value="family">Family pictures</option></select></label>
+<div class="prize" hidden>
+<label>Golden Magnet month<input class="month" type="month" required></label>
+<button class="award" disabled>Award Golden Magnet</button>
+<a href="https://motherofallyeeps.com/#hall" target="_blank" rel="noopener noreferrer" hidden>View in hall ↗</a>
+</div>
 <div class="actions"><button class="approve" disabled>Approve &amp; pin</button><button class="remove">Reject</button></div>
 </div>
 </article>
