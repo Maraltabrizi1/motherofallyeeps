@@ -28,7 +28,24 @@ function theme(dark){
 try{theme(localStorage.getItem('moay-theme')==='night')}catch{}
 $('#theme').onclick=()=>theme(!document.body.classList.contains('night'));
 let entries=original, filter='all', page=0, shown=[], cards=[], focusIndex=0, topZ=10, drag, fetched=false;
-const capacity=5, positions=[[65,17,6],[29,48,-10],[74,47,7],[31,80,7],[74,79,-7]];
+const capacity=12;
+// One row on the freezer, then up to three rows on the lower door.
+// Each slot includes room for the magnet and stays clear of the handles.
+function pinLayout(total){
+  const rows=[
+    [], [1], [1,1], [1,2], [2,2], [1,2,2], [2,2,2],
+    [2,3,2], [2,3,3], [3,3,3], [2,3,3,2], [3,3,3,2], [3,3,3,3]
+  ][total];
+  const levels=[[],[17],[17,66],[17,50,82],[14.3,39.7,63.8,87.3]][rows.length];
+  const turns=[-5,5,-4,6,-6,4,5,-4,6,-5,4,-5];
+  const spots=[];
+  rows.forEach((n,row)=>{
+    const centers=[[],[53],[33,74],[25.2,53.5,81.8]][n];
+    const size=n===3||rows.length===4?24.1:n===1?35.5:34;
+    centers.forEach(x=>spots.push({x,y:levels[row],width:size,angle:turns[spots.length]*(size<25 ? .68 : 1)}));
+  });
+  return spots;
+}
 const filters=$('.filters'), board=$('.pins'), light=$('#lightbox'), desk=$('#desk');
 const fan=$('#fan'),fanAPI='https://motherofallyeeps-fridge.vercel.app/api/fridge';
 function prizeNote(){$('#fan-gold').hidden=!['reskins','gadgets'].includes($('#fan-category').value)}
@@ -91,9 +108,26 @@ function place(b,x,y,angle){
   b.style.left=x+'%';b.style.top=y+'%';b.style.setProperty('--turn',angle+'deg');
 }
 function arrange(shuffle=false){
-  let points=positions.map(p=>p.slice());
-  if(shuffle)for(let i=points.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[points[i],points[j]]=[points[j],points[i]]}
-  cards.forEach((b,i)=>{b.style.zIndex=i+1;place(b,...points[i])});
+  const note=board.querySelector('.pin-invite');
+  const points=pinLayout(cards.length+(note?1:0));
+  if(shuffle){
+    for(let i=cards.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [points[i],points[j]]=[points[j],points[i]];
+    }
+    if(cards.length>1&&cards.every((el,i)=>parseFloat(el.style.left)===points[i].x&&parseFloat(el.style.top)===points[i].y)){
+      [points[0],points[1]]=[points[1],points[0]];
+    }
+  }
+  const magnets=note?[...cards,note]:cards;
+  board.classList.toggle('packed',magnets.length>9);
+  magnets.forEach((el,i)=>{
+    const {x,y,width,angle}=points[i];
+    el.style.zIndex=i+1;
+    el.style.setProperty('--print-width',width+'%');
+    el.classList.toggle('small',width<25);
+    place(el,x,y,angle);
+  });
   if(cards.length&&shuffle)$('#status').textContent='Magnets shuffled.';
 }
 function render(){
@@ -102,9 +136,10 @@ function render(){
   const count=Math.max(1,Math.ceil(shown.length/capacity));page=Math.min(page,count-1);
   all('.filters button').forEach(b=>b.setAttribute('aria-pressed',String(filter===b.dataset.key)));
   $('.empty').hidden=shown.length>0;$('.pages').hidden=count<=1;
-  $('#count').textContent=(page+1)+' / '+count;
+  $('#count').textContent='Fridge '+(page+1)+' of '+count;
   $('#status').textContent=shown.length+' pictures in '+groups[filter]+'. Set '+(page+1)+' of '+count+'.';
-  all('.controls button,.bottom .handle').forEach(b=>b.disabled=!shown.length);
+  $('#reset').disabled=!shown.length;
+  $('#shuffle').disabled=$('.bottom .handle').disabled=shown.length-page*capacity<2;
   const batch=shown.slice(page*capacity,(page+1)*capacity);
   batch.forEach((photo,i)=>{
     const b=document.createElement('button'),img=new Image(),caption=document.createElement('span');
@@ -120,13 +155,21 @@ function render(){
     addMoving(b,()=>showPhoto(page*capacity+i));
     board.append(b);cards.push(b);
   });
+  if(batch.length&&batch.length<capacity){
+    const invite=document.createElement('a');
+    invite.href='#submit';invite.className='pin pin-invite';
+    invite.setAttribute('aria-label','Pin yours! Submit a picture to Mother’s Fridge');
+    invite.innerHTML='<i></i><svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 6v20M6 16h20"/></svg><span>Pin yours!</span>';
+    board.append(invite);
+  }
   arrange();
 }
 function moveCard(b,x,y){
-  const xPad=Math.max(18,50*b.offsetWidth/board.clientWidth+3);
-  const yPad=Math.max(14,50*b.offsetHeight/board.clientHeight+2);
+  const xPad=50*b.offsetWidth/board.clientWidth+2.5;
+  const yPad=50*b.offsetHeight/board.clientHeight+2.5;
   const clip=(v,pad)=>Math.min(100-pad,Math.max(pad,v));
-  b.style.left=clip(x,xPad)+'%';b.style.top=clip(y,yPad)+'%';
+  b.style.left=Math.max(xPad+10,clip(x,xPad))+'%';
+  b.style.top=Math.max(clip(y,yPad),yPad+(b.querySelector('.won')?2:0))+'%';
 }
 function addMoving(b,open){
   let moved=false;
@@ -178,7 +221,11 @@ all('dialog').forEach(d=>{
 $('#reset').onclick=()=>{arrange();$('#status').textContent='Magnets reset.'};
 $('#shuffle').onclick=$('.bottom .handle').onclick=()=>arrange(true);
 $('.top .handle').onclick=()=>showPhoto(Math.floor(Math.random()*treats.length),treats);
-function changePage(delta){const count=Math.ceil(shown.length/capacity);page=(page+delta+count)%count;render()}
+function changePage(delta){
+  const count=Math.ceil(shown.length/capacity);
+  if(count<2)return;
+  page=(page+delta+count)%count;render();
+}
 $('#prev').onclick=()=>changePage(-1);$('#next').onclick=()=>changePage(1);
 render();
 window.addEventListener('hashchange',setPage);setPage();

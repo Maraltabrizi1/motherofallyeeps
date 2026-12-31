@@ -22,7 +22,23 @@ const hallOfFame=(()=>{
     const item=items[wrap(i)];
     const el=document.createElement('div');
     el.className='bay';el.dataset.index=i;
-    el.innerHTML='<div class="wall"><div class="canvas"><img draggable="false" alt=""></div><div class="brass"><b></b><span></span></div></div><div class="barrier"><i></i><span></span><i></i></div>';
+    el.innerHTML=`
+      <div class="beam"></div>
+      <div class="bulbs"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="hedge"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="wall">
+        <div class="cap"></div><div class="well"></div><div class="lintel"></div>
+        <div class="case">
+          <div class="canvas"><img draggable="false" alt=""></div>
+          <i></i><i></i><i></i><i></i>
+        </div>
+        <div class="stand"></div>
+        <div class="brass"><b></b><span></span></div>
+      </div>
+      <div class="rail"><i></i><svg viewBox="0 0 360 60" preserveAspectRatio="none">
+        <path d="M6 8 60 30 120 44 180 49 240 44 300 30 354 8" stroke="#802f3a" stroke-width="9" fill="none"/>
+        <path d="M6 6 60 28 120 42 180 47 240 42 300 28 354 6" stroke="#df615c" stroke-width="6" fill="none"/>
+      </svg><i></i></div>`;
     el.querySelector('img').src=item.src;
     el.querySelector('.canvas').classList.add(item.award?'winner':item.id);
     el.querySelector('b').textContent=item.title;
@@ -37,10 +53,12 @@ const hallOfFame=(()=>{
       const d=i-position,el=panels.get(i)||panel(i);
       // Each wall spans one side of a twelve-sided room. Rotate around its centre.
       el.style.transform='translateZ(var(--radius)) rotateY('+(-30*d)+'deg) translateZ(calc(-1 * var(--radius)))';
-      el.style.setProperty('--shade',Math.min(.67,Math.abs(d)*.32));
+      el.style.setProperty('--shade',Math.min(.48,Math.abs(d)*.24));
       el.classList.toggle('current',i===focus);
     }
-    find('#hall-floor').style.setProperty('--slide',(-position*100)+'%');
+    // The open view beyond the booths moves more slowly than the tiled floor.
+    find('#hall-ceiling').style.setProperty('--drift',(-position*14)+'%');
+    find('#hall-floor').style.setProperty('--slide',-position);
   }
   function describe(){
     const current=items[wrap(focus)];
