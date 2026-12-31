@@ -5,7 +5,7 @@ const groups = {all:'All pictures',art:'Yeeps artwork',reskins:'Custom reskins',
 const original = [
   {src:'pins/family/Family%20portrait.webp',key:'family',title:'Family portrait',alt:'Mother and four Yeeps posing together in the snowy plaza'},
   {src:'round.webp',key:'art',title:'One more round',alt:'Mother clutching a controller and asking for one more round',sticker:true},
-  {src:'ice.webp',key:'family',title:'Snow day with Sunny',alt:'Sunny in a blue snow dress and red bow in Yeeps'},
+  {src:'ice.webp',key:'family',title:'Snow day',alt:'Sunny in a blue snow dress and red bow in Yeeps'},
   {src:'costume.webp',key:'irl',title:'Candy stash',alt:'Cutaway design for our real-life blue Yeep costume with a hidden candy pouch'},
   {src:'approved.webp',key:'art',title:'Mom approved',alt:'Mother giving a thumbs up with a green check mark',sticker:true}
 ];
