@@ -103,13 +103,14 @@ button:disabled{opacity:.55;cursor:default}
 .pins{position:absolute;inset:0;pointer-events:none}
 .pin{pointer-events:auto;position:absolute;display:block;transform:translate(-50%,-50%) rotate(var(--turn));width:var(--print-width);cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;background:#fffdf4;border-radius:.65cqw;box-shadow:0 1cqw 1.4cqw #13424c51,0 .3cqw .5cqw #17424537;padding:1.7cqw;font:700 4.7cqw/1.1 var(--hand);color:#391748;transition:box-shadow .18s,transform .18s,left .32s,top .32s;will-change:transform}
 .pin.small{padding:1.13cqw;font-size:3.8cqw}
-.pin>img{width:100%;aspect-ratio:1.24;object-fit:cover;pointer-events:none;border-radius:.25cqw}
+.pin>img{width:100%;aspect-ratio:1.24;object-fit:cover;object-position:50% 21%;pointer-events:none;border-radius:.25cqw}
 .pin.small>img{aspect-ratio:1.3}
 .pin span{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;margin-top:.5cqw}
-.pin i{position:absolute;width:7.5cqw;height:7.5cqw;top:-2.8cqw;left:50%;translate:-50%;border-radius:50%;background:radial-gradient(circle at 33% 24%,white 2%,#fff6 9%,transparent 27%),var(--magnet,#ff5683);box-shadow:inset 0 -.9cqw 1cqw #71183c59,inset 0 .3cqw .7cqw #fff9,0 .5cqw .2cqw #53245778,0 1.4cqw 1cqw #5a2a454f}
+.pin i{position:absolute;width:7.5cqw;height:7.5cqw;top:-3.1cqw;left:31%;translate:-50%;border-radius:50%;background:radial-gradient(circle at 33% 24%,white 2%,#fff6 9%,transparent 27%),var(--magnet,#ff5683);box-shadow:inset 0 -.9cqw 1cqw #71183c59,inset 0 .3cqw .7cqw #fff9,0 .5cqw .2cqw #53245778,0 1.4cqw 1cqw #5a2a454f}
 .pin.small i{width:5.9cqw;height:5.9cqw;top:-2.1cqw}
 .pin:nth-child(5n+2){--magnet:#ac92ff}.pin:nth-child(5n+3){--magnet:#ffcf24}.pin:nth-child(5n+4){--magnet:#77c8ff}.pin:nth-child(5n){--magnet:#ff925a}
 .pin.pin-invite{cursor:pointer;touch-action:manipulation;--magnet:#ff639b;display:flex;align-items:center;justify-content:center;flex-direction:column;background:linear-gradient(135deg,#fffabb,#ffec86 90%,#f5ce61 90%);aspect-ratio:1.15;border-radius:.4cqw .4cqw 4cqw .4cqw;outline-offset:4px}
+.pin-invite i{left:50%}
 .pin-invite .icon{width:29%;height:auto;border-radius:50%;color:#fff;background:#823a96;stroke-width:3;box-shadow:0 .5cqw #4f1c59}
 .pin-invite span{font-size:1.23em;margin-top:1.5cqw}
 .pin-invite:after{content:'';position:absolute;inset:1.2cqw;pointer-events:none;border:.36cqw dashed #b8873977;border-radius:1cqw}
