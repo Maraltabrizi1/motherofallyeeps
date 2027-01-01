@@ -11,7 +11,7 @@ const hallOfFame=(()=>{
     note:'“Show me the gadget I didn’t know I needed, or a reskin so funny I have to try it.”'
   };
   const entry={
-    id:'entry',title:'Your creation here',credit:'Gadgets & reskins',src:'fridge.webp',
+    id:'entry',title:'Your creation here',credit:'Gadgets & reskins',
     note:'Take a clear screenshot of your original creation in Yeeps. Send it to Mother’s Fridge under Custom gadgets or Custom reskins. Add your Yeeps nickname if you’d like credit.'
   };
   find('#hall-enter').append(find('.award-sign .award-actions').cloneNode(true));
@@ -19,6 +19,12 @@ const hallOfFame=(()=>{
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
   const wrap=n=>((n%items.length)+items.length)%items.length;
   const month=key=>new Date(key+'-01T12:00:00Z').toLocaleString('en-US',{month:'long',year:'numeric',timeZone:'UTC'});
+  function fridgeModel(){
+    return find('.hero .mini-fridge').cloneNode(true);
+  }
+  const entryFridge=fridgeModel();
+  entryFridge.hidden=true;
+  find('.exhibit-picture').append(entryFridge);
   function panel(i){
     const item=items[wrap(i)];
     const el=document.createElement('div');
@@ -40,7 +46,8 @@ const hallOfFame=(()=>{
         <path d="M6 8 60 30 120 44 180 49 240 44 300 30 354 8" stroke="#802f3a" stroke-width="9" fill="none"/>
         <path d="M6 6 60 28 120 42 180 47 240 42 300 28 354 6" stroke="#df615c" stroke-width="6" fill="none"/>
       </svg><i></i></div>`;
-    el.querySelector('img').src=item.src;
+    if(item.id==='entry')el.querySelector('img').replaceWith(fridgeModel());
+    else el.querySelector('img').src=item.src;
     el.querySelector('.canvas').classList.add(item.award?'winner':item.id);
     el.querySelector('b').textContent=item.title;
     el.querySelector('.brass span').textContent=item.credit;
@@ -92,7 +99,8 @@ const hallOfFame=(()=>{
   function show(){
     const item=items[wrap(focus)];
     const img=find('#exhibit-image');
-    img.src=item.src;img.alt=item.title;
+    img.hidden=item.id==='entry';entryFridge.hidden=!img.hidden;
+    if(!img.hidden){img.src=item.src;img.alt=item.title;}
     find('#exhibit-date').textContent=item.award?month(item.award)+' · Golden Magnet winner':item.credit;
     find('#exhibit-name').textContent=item.title;
     find('#exhibit-credit').textContent=item.award?

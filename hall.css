@@ -2,17 +2,8 @@
 #fan-gold{padding:9px 13px;border-radius:12px;background:#ffeb9f;font-size:15px}
 .pin>img.won{position:absolute;left:32%;top:-14%;width:36%;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 .7cqw .3cqw #4e162578);z-index:1}
 .hall-winner{display:block;text-decoration:underline;text-underline-offset:3px;margin-top:5px}
-@media(max-width:1120px){nav a{padding-inline:10px}nav{gap:5px}header{width:94%}}
-@media(max-width:920px){nav .long{display:none}nav .short{display:inline}}
-@media(max-width:680px){.brand span{display:none}nav a{padding-inline:8px;gap:4px}}
-@media(max-width:425px){nav a{padding:6px 10px}nav a .icon{display:none}.brand img{width:40px}nav{font-size:15px}#theme{margin-left:2px}}
-@media(max-width:355px){nav a{padding:6px 6px}.brand img{width:33px}nav{gap:2px;font-size:14px}#theme{width:35px;height:35px}}
 /* The open gallery faces the stepped hills of the community world. */
 .in-hall{height:100svh;min-height:412px;color:#fff7e6;background:#284b45}
-.in-hall header{width:100%;padding:clamp(8px,1.4svh,16px) 5%;background:#21594e;box-shadow:inset 0 -4px #143d3c,0 4px 15px #15363230}
-.in-hall.night header{background:#173b38}
-.in-hall #theme,.in-hall #hall-link{color:#263343;background:#ffde94;border-color:#183c3e;box-shadow:inset 0 3px #ffefbe,0 3px #112f36}
-.in-hall #theme{background:#fff6e4}
 .in-hall :focus-visible{outline-color:#fffcec}
 .in-hall .sky,.in-hall footer{display:none}
 .in-hall main{display:flex;align-items:stretch;width:100%;position:relative;min-height:min-content}
@@ -72,9 +63,11 @@
 .case{inset:17% 9% 26.4%;background:conic-gradient(from 45deg,#c79050 0 25%,#a97043 25% 50%,#f8d590 50% 75%,#fff1bb 75%);box-shadow:0 calc(var(--wall) * 0.011) #835839,0 calc(var(--wall) * 0.018) calc(var(--wall) * 0.015) #20314550;transition:transform .22s}
 .case:before{content:'';position:absolute;inset:2.5%;background:#efbd63;box-shadow:inset 0 calc(var(--wall) * -0.0035) #de9e52}
 .canvas{position:absolute;inset:5.6%;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 24%,#b5e1f5,#7fb3d0 87%);box-shadow:0 calc(var(--wall) * -0.0045) #875e39,0 calc(var(--wall) * 0.0045) #ffdf91,inset 0 calc(var(--wall) * 0.018) calc(var(--wall) * 0.024) #293c624d}
-.canvas img{width:100%;height:100%;position:absolute;object-fit:contain;filter:drop-shadow(0 calc(var(--wall) * 0.013) calc(var(--wall) * 0.01) #15264444);transition:scale .3s}
+.canvas>img{width:100%;height:100%;position:absolute;object-fit:contain;filter:drop-shadow(0 calc(var(--wall) * 0.013) calc(var(--wall) * 0.01) #15264444);transition:scale .3s}
 .canvas.mother img{width:89%;height:96%}
-.canvas.entry img{width:78%;height:86%;transform:rotate(6deg)}
+.canvas.entry .mini-fridge{width:38%;height:80%;transform:rotate(5deg);pointer-events:none}
+.exhibit-picture .mini-fridge{width:min(20svh,37vw);aspect-ratio:.5;margin:1svh auto 2svh}
+#hall .canvas.entry:hover .mini-fridge{transform:rotate(3deg) scale(1.04)}
 .canvas.prize img{width:87%;height:92%}
 .canvas.winner{background:#253d4a}
 .canvas.winner img{filter:none}
@@ -83,7 +76,7 @@
 .case i:nth-of-type(2){top:-1%;right:-1%;transform:rotate(90deg)}
 .case i:nth-of-type(3){bottom:-1%;right:-1%;transform:rotate(180deg)}
 .case i:nth-of-type(4){bottom:-1%;left:-1%;transform:rotate(270deg)}
-.current .wall:hover .canvas:not(.winner) img{scale:1.05}
+.current .wall:hover .canvas:not(.winner)>img{scale:1.05}
 .current .wall:hover .case{transform:translateY(calc(var(--wall) * -0.0045))}
 .stand{inset:76.2% -4% -1.25%;background:#343748;border-top:calc(var(--wall) * 0.006) solid #657282;box-shadow:inset 0 calc(var(--wall) * -0.014) #252837,0 calc(var(--wall) * 0.0065) #42384165}
 .stand:before,.stand:after{position:absolute;content:"";left:-3%;right:-3%;height:13%;top:-4%;background:#525968;box-shadow:inset 0 calc(var(--wall) * 0.004) #728090,0 calc(var(--wall) * 0.004) #272736}
@@ -136,24 +129,6 @@
 }
 @media(max-height:550px){.in-hall header{padding-block:4px}.in-hall .brand img{width:40px}.hall-controls button{height:40px}#hall-open{font-size:16px}}
 
-/* The home link uses the same gold magnet as the winning fridge pins. */
-.monthly-pick{color:var(--ink);background:linear-gradient(#fff2ad,#ffcf53);text-shadow:none;padding-inline:4% 6.4%;font-size:clamp(17px,min(1.84vw,2.95svh),25px);gap:5px}
-.monthly-pick img{width:2.36em;transform:rotate(-9deg);filter:drop-shadow(0 2px 0 #792a2340)}
-.monthly-pick small{display:block;margin-top:2px;font-size:clamp(13px,.72em,17px);font-weight:500}
-.monthly-pick:hover .icon{transform:translateX(3px)}
-@media(min-width:761px){
-  #home{padding:14px 0}
-  .intro h1{margin-inline:2%}
-  .quote{margin-bottom:4%}
-}
-@media(max-width:920px){
-  .monthly-pick{padding-inline:3% 4%;font-size:clamp(16px,5.05vw,19px)}
-  .monthly-pick img{width:2.1em}
-}
-@media(max-width:365px){
-  .monthly-pick{font-size:16px}
-  .monthly-pick small{font-size:12px}
-}
 /* A permanent prize sign below the frames keeps entry one tap away. */
 .award-sign{
   position:relative;display:grid;grid-template-columns:auto 1fr auto;align-items:center;
@@ -207,3 +182,9 @@
   .award-heading img{width:42px}
   .award-actions a{min-height:35px;font-size:15px;padding:.35em .7em}
 }
+
+#award-name,#hall-name,#exhibit-name,.hall-controls button,.award-actions a,.brass b {
+  font-family:var(--display);font-weight:400;
+}
+#award-name{letter-spacing:0}
+#hall-open{letter-spacing:.01em}

@@ -5,19 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mother of All Yeeps</title>
 <meta name="description" content="Join Mother of All Yeeps on Discord, watch the latest adventures on YouTube, and explore the family art on Mother’s Refrigerator.">
-<meta name="theme-color" content="#bf9ffa">
+<meta name="theme-color" content="#21594e">
 <meta property="og:title" content="Mother of All Yeeps">
 <meta property="og:description" content="Yeep, I am your mother! Come see what’s on the fridge.">
 <meta property="og:image" content="https://motherofallyeeps.com/mother.webp?v=2">
 <link rel="icon" href="mom.webp">
 <link rel="preload" href="mother.webp?v=2" as="image">
-<link rel="preload" href="fridge-tall.webp" as="image">
+<link rel="preload" href="valley-sky.webp" as="image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Caveat:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=7">
-<link rel="stylesheet" href="hall.css?v=5">
-<script src="hall.js?v=4" defer></script>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Caveat:wght@700&family=Lilita+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="hall.css?v=6">
+<script src="hall.js?v=5" defer></script>
 <script src="site.js?v=8" defer></script>
 </head>
 <body>
@@ -33,9 +33,9 @@
 <symbol id="heart" viewBox="0 0 40 37"><path d="M20 34C-17 12 9-10 20 9 32-10 56 12 20 34Z" fill="currentColor"/></symbol>
 </defs>
 </svg>
-<div class="sky" aria-hidden="true"><div class="dots"></div><div id="stars"></div></div>
+<div class="sky" aria-hidden="true"><div id="stars"></div></div>
 <header>
-<a class="brand" href="#home" aria-label="MotherOfAllYeeps home"><img src="mom.webp" alt="" width="56" height="56"><span>MotherOfAllYeeps</span></a>
+<a class="brand" href="#home" aria-label="MotherOfAllYeeps home"><img src="mom.webp" alt="" width="56" height="56"><span>MotherOfAll<span class="brand-accent">Yeeps</span></span></a>
 <nav aria-label="Main">
 <a href="#home" id="home-link"><svg class="icon"><use href="#home-icon"/></svg>Home</a>
 <a href="#fridge" id="fridge-link"><svg class="icon"><use href="#fridge-icon"/></svg><span class="long">Mother’s Refrigerator</span><span class="short">Fridge</span></a>
@@ -46,7 +46,7 @@
 <main>
 <section id="home" class="page">
 <div class="intro">
-<h1><img src="logo.webp" width="1536" height="1024" alt="Mother of All Yeeps"></h1>
+<h1><img src="world-title.webp" width="1536" height="1024" alt="Mother of All Yeeps"></h1>
 <p class="quote"><span>Yeep, I am your mother!</span><svg aria-hidden="true" viewBox="0 0 44 42"><path d="M6 35C1 6 14 1 18 20 32-5 53 9 6 35Z" fill="#fc5492" stroke="#441645" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.2"/></svg></p>
 <div class="links">
 <a href="https://discord.gg/q632nAW9c8" class="big discord" target="_blank" rel="noopener noreferrer">
@@ -62,7 +62,14 @@ Watch on YouTube<svg class="icon"><use href="#diagonal"/></svg></a>
 </a>
 </div></div>
 <a class="hero" href="#fridge" aria-label="Explore Mother’s Refrigerator">
-<img class="mint" width="887" height="1774" src="fridge-tall.webp" alt="A tall mint green refrigerator covered with drawings">
+<span class="mini-fridge icebox" aria-hidden="true">
+  <span class="door top"><span class="pull"></span></span>
+  <span class="door bottom"><span class="pull"></span></span>
+  <img class="fridge-love" src="love.webp" alt="">
+  <span class="snapshot"><img src="pins/family/Family%20portrait.webp" alt=""><i></i></span>
+  <span class="fridge-star">★</span>
+  <img class="fridge-cool" src="cool.webp" alt="">
+</span>
 <img class="mother" src="mother.webp?v=2" alt="Mother in her red zippered Yeep costume, showing off the fridge">
 <svg class="gold" viewBox="0 0 105 98" aria-hidden="true">
 <defs><linearGradient id="lemon" x2=".3" y2="1"><stop stop-color="#ffefa1"/><stop offset=".4" stop-color="#ffe34c"/><stop offset="1" stop-color="#ffa700"/></linearGradient>
@@ -74,16 +81,16 @@ Watch on YouTube<svg class="icon"><use href="#diagonal"/></svg></a>
 </section>
 <section class="page" id="fridge" hidden>
 <div class="guide">
-<h1>Mother’s<br><span>Refrigerator</span></h1>
-<p class="note">Tap a picture to see it up close. Drag the magnets to rearrange them!</p>
+<h1>Mother’s<span>Refrigerator</span></h1>
+<p class="note">Tap a picture to zoom in. Drag the magnets to move them around!</p>
 <div class="filters" role="group" aria-label="Filter pictures"></div>
 <a class="send-art" href="#submit"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><rect x="2" y="5" width="16" height="16" rx="3"/><path d="m3 17 4-4 3 3 3-3 5 5M18 1v8m-4-4h8"/><circle cx="8" cy="10" r="1"/></svg>Submit to Mother’s Fridge</a>
-<div class="controls"><button id="reset" class="text-btn">Reset magnets</button><button id="shuffle" class="text-btn">Shuffle</button></div>
+<div class="controls"><button id="reset" class="text-btn"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg>Reset magnets</button><button id="shuffle" class="text-btn"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h2c6 0 7 12 13 12h3m-3-3 3 3-3 3M3 18h2c2 0 3-1 5-3m4-6c2-3 3-3 5-3h2m-3-3 3 3-3 3"/></svg>Shuffle</button></div>
 <div class="pages" role="group" aria-label="Browse fridges" hidden><button id="prev" aria-label="Previous fridge"><svg class="icon back"><use href="#forward"/></svg></button><span id="count"></span><button id="next" aria-label="Next fridge"><svg class="icon"><use href="#forward"/></svg></button></div>
 </div>
-<div class="appliance">
-<div class="door top"><button class="handle" aria-label="Open the freezer for a surprise" title="What’s in the freezer?"></button></div>
-<div class="door bottom"><button class="handle" aria-label="Shuffle magnets" title="Shuffle magnets"></button></div>
+<div class="appliance icebox">
+<div class="door top"><button class="handle pull" aria-label="Open the freezer for a surprise" title="What’s in the freezer?"></button></div>
+<div class="door bottom"><button class="handle pull" aria-label="Shuffle magnets" title="Shuffle magnets"></button></div>
 <div class="pins"></div>
 <div class="empty" hidden><img src="peek.webp" alt=""><strong>Saving this spot!</strong><p>Mother hasn’t pinned anything here yet.</p></div>
 </div>
@@ -128,7 +135,7 @@ Watch on YouTube<svg class="icon"><use href="#diagonal"/></svg></a>
 <div id="hall-enter"></div>
 </div>
 </dialog>
-<footer><span>© 2026 MotherOfAllYeeps</span><span class="divider"></span><span>Unofficial fan site</span><a id="manage" href="#post" hidden>Mother’s desk</a></footer>
+<footer><span>© 2026–2027 MotherOfAllYeeps</span><span class="divider"></span><span>Unofficial fan site</span><a id="manage" href="#post" hidden>Mother’s desk</a></footer>
 <dialog id="lightbox" aria-labelledby="title">
 <button class="x" aria-label="Close">×</button>
 <div class="print"><img alt="" id="full"></div>
