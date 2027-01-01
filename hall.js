@@ -4,7 +4,7 @@ const hallOfFame=(()=>{
   const room=find('#hall-room'), scene=find('#hall-scene'), detail=find('#exhibit');
   const intro={
     id:'prize',title:'The Golden Magnet',credit:'Mother’s monthly award',src:'golden-magnet.webp',
-    note:'Every month, Mother picks one custom gadget or reskin. The winning creation gets a golden magnet on the fridge and a frame in this hall.'
+    note:find('#award-description').textContent
   };
   const judge={
     id:'mother',title:'Mother of All Yeeps',credit:'Meet your judge',src:'mother.webp?v=2',
@@ -14,6 +14,7 @@ const hallOfFame=(()=>{
     id:'entry',title:'Your creation here',credit:'Gadgets & reskins',src:'fridge.webp',
     note:'Take a clear screenshot of your original creation in Yeeps. Send it to Mother’s Fridge under Custom gadgets or Custom reskins. Add your Yeeps nickname if you’d like credit.'
   };
+  find('#hall-enter').append(find('.award-sign .award-actions').cloneNode(true));
   let route='',active=false,items=[intro,entry,judge],focus=0,position=0,raf=0,panels=new Map(),gesture,swiped=false;
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
   const wrap=n=>((n%items.length)+items.length)%items.length;
@@ -96,14 +97,13 @@ const hallOfFame=(()=>{
     find('#exhibit-name').textContent=item.title;
     find('#exhibit-credit').textContent=item.award?
       (item.by?'Created by '+item.by:'Anonymous creator')+' · '+(item.key==='gadgets'?'Custom gadget':'Custom reskin'):item.note;
-    find('#hall-enter').textContent=item.award?'Submit your own creation':'Submit a creation';
     detail.showModal();
   }
   find('#hall-open').onclick=show;
   find('#hall-prev').onclick=()=>move(-1);
   find('#hall-next').onclick=()=>move(1);
   document.addEventListener('keydown',e=>{
-    if(!active||e.altKey||e.ctrlKey||e.metaKey||detail.open||e.defaultPrevented)return;
+    if(!active||e.altKey||e.ctrlKey||e.metaKey||find('dialog[open]')||e.defaultPrevented)return;
     if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(e.key==='ArrowRight'?1:-1)}
   });
   scene.onclick=e=>{
@@ -128,7 +128,7 @@ const hallOfFame=(()=>{
     reset(selected);
   }
   return {
-    open(target){active=true;route=target;start()},
+    open(target){if(active&&target===route)return;active=true;route=target;start()},
     leave(){if(!active)return;active=false;cancelAnimationFrame(raf);raf=0;scene.replaceChildren();panels.clear()},
     update(rows){
       const current=items[wrap(focus)].id;

@@ -50,16 +50,25 @@ function pinLayout(total){
 }
 const filters=$('.filters'), board=$('.pins'), light=$('#lightbox'), desk=$('#desk');
 const fan=$('#fan'),fanAPI='https://motherofallyeeps-fridge.vercel.app/api/fridge';
-function prizeNote(){$('#fan-gold').hidden=!['reskins','gadgets'].includes($('#fan-category').value)}
+const awardRoutes={'#submit-gadget':'gadgets','#submit-reskin':'reskins'};
+let hallHash='#hall';
+function prizeNote(){
+  const eligible=['reskins','gadgets'].includes($('#fan-category').value);
+  $('#fan-gold').hidden=!eligible;
+  $('#fan-heading').textContent=eligible&&awardRoutes[location.hash]?'Enter the Golden Magnet':'Submit to Mother’s Fridge';
+}
 $('#fan-category').onchange=prizeNote;
 function setPage(){
-  const isDesk=location.hash==='#post',isFan=['#submit','#submit-gadget'].includes(location.hash),fridge=isDesk||isFan||location.hash==='#fridge';
-  const hall=/^#hall(?:-\d{4}-\d{2})?$/.test(location.hash);
+  const awardCategory=awardRoutes[location.hash];
+  const isDesk=location.hash==='#post',isFan=location.hash==='#submit'||!!awardCategory;
+  const fridge=isDesk||location.hash==='#submit'||location.hash==='#fridge';
+  const hall=!!awardCategory||/^#hall(?:-\d{4}-\d{2})?$/.test(location.hash);
+  if(!awardCategory)hallHash=hall?location.hash:'#hall';
   $('#home').hidden=fridge||hall;$('#fridge').hidden=!fridge;$('#manage').hidden=!fridge;
   document.body.classList.toggle('in-hall',hall);
   $('#hall').hidden=!hall;
   if($('#exhibit').open)$('#exhibit').close();
-  if(hall)hallOfFame.open(location.hash.slice(6));else hallOfFame.leave();
+  if(hall)hallOfFame.open(hallHash.slice(6));else hallOfFame.leave();
   all('nav a').forEach(a=>a.removeAttribute('aria-current'));
   $(hall?'#hall-link':fridge?'#fridge-link':'#home-link').setAttribute('aria-current','page');
   document.title=hall?'Hall of Fame • Mother of All Yeeps':fridge?'Mother’s Refrigerator • Mother of All Yeeps':'Mother of All Yeeps';
@@ -69,7 +78,8 @@ function setPage(){
   if(!isFan&&fan.open)fan.close();
   if(isDesk&&!desk.open)desk.showModal();
   if(isFan&&!fan.open){
-    $('#fan-category').value=location.hash==='#submit-gadget'?'gadgets':filter==='all'?'art':filter;
+    $('#fan-category').value=awardCategory||(filter==='all'?'art':filter);
+    $('#done').textContent=awardCategory?'Back to the hall':'Back to the fridge';
     prizeNote();
     fan.showModal();fan.scrollTop=0;
   }
@@ -359,7 +369,8 @@ submitForm.onsubmit=async e=>{
 };
 $('#done').onclick=()=>fan.close();
 fan.onclose=()=>{
-  if(['#submit','#submit-gadget'].includes(location.hash))history.replaceState(null,'','#fridge');
+  if(awardRoutes[location.hash])history.replaceState(null,'',hallHash);
+  else if(location.hash==='#submit')history.replaceState(null,'','#fridge');
   submitForm.reset();resetPhoto();fanError();submitForm.hidden=false;$('#sent').hidden=true;
   $('#fan-heading').textContent='Submit to Mother’s Fridge';
 };
