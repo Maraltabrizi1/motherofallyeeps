@@ -38,12 +38,12 @@ function pinLayout(total){
     [], [1], [1,1], [1,2], [2,2], [1,2,2], [2,2,2],
     [2,3,2], [2,3,3], [3,3,3], [2,3,3,2], [3,3,3,2], [3,3,3,3]
   ][total];
-  const levels=[[],[17],[17,66],[17,50,82],[14.3,39.7,63.8,87.3]][rows.length];
+  const levels=[[],[16.7],[16.7,60],[16.7,46.5,77],[16.7,42.6,63.8,85]][rows.length];
   const turns=[-5,5,-4,6,-6,4,5,-4,6,-5,4,-5];
   const spots=[];
   rows.forEach((n,row)=>{
-    const centers=[[],[53],[33,74],[25.2,53.5,81.8]][n];
-    const size=n===3||rows.length===4?24.1:n===1?35.5:34;
+    const centers=[[],[54],[35.6,73.2],[29.8,55.2,80.6]][n];
+    const size=n===3||rows.length===4?21.4:n===1?30:29.4;
     centers.forEach(x=>spots.push({x,y:levels[row],width:size,angle:turns[spots.length]*(size<25 ? .68 : 1)}));
   });
   return spots;
@@ -132,7 +132,6 @@ function arrange(shuffle=false){
     }
   }
   const magnets=note?[...cards,note]:cards;
-  board.classList.toggle('packed',magnets.length>9);
   magnets.forEach((el,i)=>{
     const {x,y,width,angle}=points[i];
     el.style.zIndex=i+1;
@@ -180,8 +179,8 @@ function moveCard(b,x,y){
   const xPad=50*b.offsetWidth/board.clientWidth+2.5;
   const yPad=50*b.offsetHeight/board.clientHeight+2.5;
   const clip=(v,pad)=>Math.min(100-pad,Math.max(pad,v));
-  b.style.left=Math.max(xPad+10,clip(x,xPad))+'%';
-  b.style.top=Math.max(clip(y,yPad),yPad+(b.querySelector('.won')?2:0))+'%';
+  b.style.left=Math.max(xPad+15,Math.min(95-xPad,clip(x,xPad)))+'%';
+  b.style.top=Math.max(Math.min(95-yPad,clip(y,yPad)),yPad+(b.querySelector('.won')?3:1))+'%';
 }
 function addMoving(b,open){
   let moved=false;

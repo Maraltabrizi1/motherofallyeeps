@@ -93,7 +93,7 @@ footer{gap:10px;justify-content:center;min-height:54px;padding:14px 0 17px;color
 .hero:before,.appliance:before{position:absolute;content:'';width:50%;height:6%;bottom:-1%;right:-4%;background:#0b314472;border-radius:100%;filter:blur(9px);z-index:-1}
 .hero .mother,.hero .mini-fridge{position:absolute;transition:transform .45s cubic-bezier(.2,.9,.3,1.4)}
 .hero .mother{width:68%;left:-3%;top:-4%;transform:rotate(-13deg);filter:drop-shadow(0 9px 7px #13294045)}
-.hero .mini-fridge{width:34%;right:4%;bottom:4%;height:86%}
+.hero .mini-fridge{width:38%;right:0;bottom:2.5%;height:85%}
 .hero:hover .mother{transform:translate(-1%,-1%) rotate(-10deg)}
 .hero:hover .mini-fridge{transform:translateY(-1.5%) rotate(2deg)}
 .hero .gold{position:absolute;top:1%;right:32%;width:14%;transform:rotate(11deg);filter:drop-shadow(0 3px 1px #98541866)}
@@ -101,85 +101,32 @@ footer{gap:10px;justify-content:center;min-height:54px;padding:14px 0 17px;color
 .peek svg{width:65%;fill:none;stroke:currentColor;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;position:absolute;right:-16%;top:100%;filter:drop-shadow(1px 2px 0 var(--ink)) drop-shadow(-1px -1px 0 var(--ink));transition:transform .28s}
 .hero:hover .peek svg{transform:translateX(10px)}
 
-/* The same block fridge is used in the scene, the gallery and the hall. */
-#fridge{scroll-margin-top:90px;grid-template-columns:46% 49%;justify-content:space-between;max-width:1130px;padding:30px 0;gap:5%}
-.guide{text-align:center}
-.guide h1{
-  text-transform:uppercase;font-size:clamp(50px,5.5vw,79px);line-height:1.03;
-  color:var(--paper);letter-spacing:.005em;transform:rotate(-3deg);-webkit-text-stroke:.1em var(--ink);
-  paint-order:stroke fill;text-shadow:0 .065em #9c8dcf,0 .11em var(--ink);
-  filter:drop-shadow(0 .057em 0 var(--ink)) drop-shadow(0 .08em .046em #1b446556)
-}
-.guide h1 span{display:block;color:#ffdc3e;font-size:.97em;text-shadow:0 .055em #ea8621,0 .115em var(--ink);paint-order:stroke fill}
-.note{font-size:clamp(17px,1.56vw,22px);max-width:19.5em;margin:1.5em auto 1.15em;text-wrap:balance;line-height:1.23;color:#102d41;text-shadow:0 1px #eaffff96}
-.night .note{color:#fffcee;text-shadow:0 2px #163042}
-.filters,.controls,.pages{justify-content:center;gap:12px}
-.filters{display:flex;flex-wrap:wrap;max-width:409px;margin:auto;gap:14px 11px}
-.filters button,.mini{padding:9px 16px;font-size:clamp(17px,1.5vw,21px);line-height:1.2}
-.filters button{background:#fff9e9}
-.controls,.pages{margin-top:1.1em;gap:14px}
-.text-btn{font-size:17px;display:inline-flex;align-items:center;gap:.5em;padding:8px 13px;color:white;background:linear-gradient(#267162,#195147);text-shadow:0 2px #123846}
-.text-btn .icon{width:1em;height:1em}
-button:disabled{opacity:.58;cursor:default}
-.pages{color:white;text-shadow:0 2px 1px var(--ink)}
-.pages button,.details button{padding:0;width:40px;height:40px}
-.back{transform:rotate(180deg)}
-.send-art{display:inline-flex;align-items:center;justify-content:center;gap:.5em;padding:.64em 1.12em;margin:1.15em auto 0;font-size:clamp(19px,1.76vw,24px);border:var(--edge);border-radius:13px}
-.send-art .icon{flex-shrink:0}
+/* The art, freezer and lower door all use the same refrigerator proportions.
+   The handles are real buttons over the chrome bars in the image. */
 .icebox{
-  display:block;position:relative;container-type:inline-size;isolation:isolate;
-  background:#195058;border:3px solid #173746;border-radius:5% / 3%;
-  box-shadow:inset 0 0 0 4px #1f5c60,6px 6px #216463,8px 8px #173747,12px 22px 20px #11294255;
+  display:block;position:relative;isolation:isolate;container-type:inline-size;
+  background:url(kitchen-fridge.webp) center / 124% 101% no-repeat;
+  filter:drop-shadow(.5rem .7rem .55rem #0c2d4654)
 }
-.appliance{aspect-ratio:.735;width:min(100%,58svh);min-width:min(400px,100%);margin:0 auto 22px}
-.appliance:before{width:102%;right:-2%;bottom:-27px}
-.icebox:after{content:'';position:absolute;left:6%;bottom:-4.4cqw;width:90%;height:4.5cqw;z-index:-1;
-  background:linear-gradient(90deg,#152739 0 3%,#2c4354 3% 11%,transparent 11% 89%,#2c4354 89% 97%,#152739 97%);border-radius:0 0 1cqw 1cqw}
-.door{
-  display:block;position:absolute;inset:0;
-  background:linear-gradient(114deg,#a0f4da 0%,#79e6ca 36%,#6cdbc3 74%,#51c3b0);
-  border-radius:3.4cqw;
-  box-shadow:inset 0 1.15cqw #ceffeb,inset 1.25cqw 0 #a1f4de,inset -1.5cqw 0 #359989,inset 0 -1.55cqw #31877d,inset 0 -2.4cqw #51ba9f
+.appliance{aspect-ratio:.617;width:min(100%,48.3svh);min-width:min(325px,100%);margin:0 auto 10px}
+.appliance:before{width:101%;right:-2%;bottom:-1.7%}
+.door{position:absolute;left:0;width:18%;pointer-events:none}
+.door.top{top:14.2%;height:14.7%}
+.door.bottom{top:31.2%;height:19.6%}
+.handle{
+  display:block;pointer-events:auto;width:100%;min-width:44px;height:100%;
+  margin-left:2%;border-radius:35%;outline-offset:-3px;transition:background .15s
 }
-.door.top{bottom:66.6%;border-bottom-left-radius:1.7cqw;border-bottom-right-radius:1.7cqw}
-.door.bottom{top:34.4%;border-top-left-radius:1.7cqw;border-top-right-radius:1.7cqw}
-.door.top:after{position:absolute;content:'';height:2cqw;width:15cqw;top:4cqw;right:5cqw;background:repeating-linear-gradient(90deg,#307875 0 2.5cqw,transparent 2.5cqw 4cqw);border-radius:.5cqw;filter:drop-shadow(0 .4cqw #bffff0)}
-.door.bottom:after{content:'';position:absolute;left:4cqw;bottom:5cqw;width:6cqw;height:11cqw;background:repeating-linear-gradient(#2c746f 0 1.4cqw,transparent 1.4cqw 3cqw);filter:drop-shadow(0 .44cqw #baffef)}
-.appliance:has(.packed) .door.top{bottom:73%}
-.appliance:has(.packed) .door.bottom{top:28%}
-.pull{
-  display:block;position:absolute;left:2.7%;width:9.2%;height:19cqw;padding:0;border:0;
-  background:linear-gradient(90deg,transparent 30%,#fffae0 30% 34%,#efe3b9 34% 66%,#b59461 66% 70%,transparent 70%);
-  filter:drop-shadow(0 .8cqw #896e48) drop-shadow(.5cqw 1cqw .7cqw #0c435566);transition:transform .2s
-}
-.pull:before{
-  content:'';position:absolute;left:0;top:17%;width:100%;aspect-ratio:.93;
-  clip-path:polygon(15% 0,85% 0,100% 95%,96% 100%,4% 100%,0 95%);
-  background:linear-gradient(100deg,#fffce9 16%,transparent 17%),linear-gradient(#fffde4 5%,#fff3cf 6%,#f8ecc6 91%,#c4a676 92%)
-}
-.pull:after{
-  content:'';position:absolute;top:34%;width:37%;aspect-ratio:1;left:31.5%;background:#efe2b9;
-  box-shadow:inset .33cqw .68cqw .3cqw #866f48aa,0 .36cqw #ffffee
-}
-.top .pull{bottom:14%}.bottom .pull{top:9%}
+.handle:enabled:hover{background:radial-gradient(ellipse,#fff6,transparent 73%)}
 .handle:disabled{opacity:1}
-.handle:enabled:hover{transform:translateY(-.7cqw)}
-.handle:active{transform:translateY(.7cqw)}
-.handle{outline-offset:6px}
-.mini-fridge{border-width:2px;border-radius:5% / 2.4%;box-shadow:5px 3px #216463,7px 5px #173747,9px 16px 16px #14364a61}
-.mini-fridge .door.top{bottom:68.6%}
-.mini-fridge .door.bottom{top:32.4%}
-.mini-fridge .pull{left:4%;width:16.5%;height:34cqw}
-.mini-fridge .top .pull{bottom:16%}
-.mini-fridge .bottom .pull{top:12%}
-.fridge-love,.fridge-cool,.snapshot,.fridge-star{position:absolute;filter:drop-shadow(0 1.4cqw 1cqw #23424e66)}
-.fridge-love{width:57%;top:4%;left:28%;transform:rotate(-9deg)}
-.snapshot{width:68%;top:39%;left:24%;background:#fff8ea;padding:3cqw 3cqw 8cqw;transform:rotate(7deg)}
+.mini-fridge{filter:drop-shadow(.1em .4em .35em #0b314444)}
+.fridge-love,.fridge-cool,.snapshot,.fridge-star{position:absolute;filter:drop-shadow(0 1.2cqw 1cqw #23424e66)}
+.fridge-love{width:34%;top:8%;left:43%;transform:rotate(-9deg)}
+.snapshot{width:41%;top:39%;left:32%;background:#fff8ea;padding:1.8cqw 1.8cqw 4.6cqw;transform:rotate(7deg)}
 .snapshot img{width:100%;aspect-ratio:1.09;object-fit:cover}
-.snapshot i{position:absolute;top:-5cqw;left:39%;width:12cqw;height:12cqw;border-radius:3cqw;background:#ff664d;box-shadow:inset 0 1.4cqw #ff9b6d,0 2cqw #aa3435}
-.fridge-star{top:66%;left:11%;font-size:27cqw;line-height:1;color:#ffdc31;text-shadow:0 1.9cqw #c27319;transform:rotate(-12deg)}
-.fridge-cool{bottom:5%;right:10%;width:48%;transform:rotate(9deg)}
-
+.snapshot i{position:absolute;top:-3cqw;left:39%;width:8cqw;height:8cqw;border-radius:2cqw;background:#ff664d;box-shadow:inset 0 .8cqw #ff9b6d,0 1.3cqw #aa3435}
+.fridge-star{top:63%;left:18%;font-size:17cqw;line-height:1;color:#ffdc31;text-shadow:0 1.2cqw #c27319;transform:rotate(-12deg)}
+.fridge-cool{bottom:17%;right:16%;width:30%;transform:rotate(9deg)}
 .pins{position:absolute;inset:0;pointer-events:none}
 .pin{pointer-events:auto;position:absolute;display:block;transform:translate(-50%,-50%) rotate(var(--turn));width:var(--print-width);cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;background:#fffdf4;border-radius:.65cqw;box-shadow:0 1cqw 1.4cqw #13424c51,0 .3cqw .5cqw #17424537;padding:1.7cqw;font:700 4.7cqw/1.1 var(--hand);color:var(--ink);transition:box-shadow .18s,transform .18s,left .32s,top .32s;will-change:transform}
 .pin.small{padding:1.13cqw;font-size:3.8cqw}
@@ -261,7 +208,7 @@ body:has(dialog[open]){overflow:hidden}
   #fridge{padding:16px 0}
   .guide .filters{gap:12px 9px}
   .controls,.pages,.guide .send-art{margin-top:17px}
-  .appliance{width:min(100%,55svh);min-width:min(380px,100%)}
+  .appliance{width:min(100%,47.8svh);min-width:min(305px,100%)}
 }
 @media(max-width:760px){
   header{gap:5px;padding:9px 3% 13px}
@@ -281,7 +228,7 @@ body:has(dialog[open]){overflow:hidden}
   .filters{gap:12px 7px;max-width:400px}
   .filters button{font-size:15px;padding:8px 11px}
   .send-art{font-size:clamp(17px,4.6vw,20px);padding:.65em .9em}
-  .appliance{width:min(92%,450px);min-width:0;order:2;margin-bottom:17px}
+  .appliance{width:min(89%,395px);min-width:0;order:2;margin-bottom:4px}
   #fridge{gap:19px}
   #fridge .guide{display:contents}
   .guide h1,.guide .note{text-align:center}
