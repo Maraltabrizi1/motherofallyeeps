@@ -28,7 +28,7 @@ The site and repository are public. Only share work you have permission to post.
 
 ## Upload several prepared images
 
-For images that are already safe to share, choose [Yeeps artwork](https://github.com/Maraltabrizi1/motherofallyeeps/upload/main/pins/art), [custom reskins](https://github.com/Maraltabrizi1/motherofallyeeps/upload/main/pins/reskins), [IRL art](https://github.com/Maraltabrizi1/motherofallyeeps/upload/main/pins/irl) or [family pictures](https://github.com/Maraltabrizi1/motherofallyeeps/upload/main/pins/family). Use descriptive file names. JPEG, PNG, WebP and AVIF are supported. Rename a file to change its caption, or delete it to unpin it.
+For images that are already safe to share, choose [artwork](https://github.com/Maraltabrizi1/motherofallyeeps/upload/main/pins/art), [custom reskins](https://github.com/Maraltabrizi1/motherofallyeeps/upload/main/pins/reskins) or [family pictures](https://github.com/Maraltabrizi1/motherofallyeeps/upload/main/pins/family). Existing pictures in `pins/irl` still appear under Artwork. Use descriptive file names. JPEG, PNG, WebP and AVIF are supported. Rename a file to change its caption, or delete it to unpin it.
 
 GitHub Pages builds gallery.json from the image folders using Jekyll. Keep branch deployment set to main at the repository root. Moving pictures is local to each visitor. Use arrow keys on focused pictures to move them, Enter to inspect and Escape to return. The top handle opens the secret sticker collection.
 

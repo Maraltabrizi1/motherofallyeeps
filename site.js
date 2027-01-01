@@ -1,12 +1,14 @@
 'use strict';
 const $ = sel => document.querySelector(sel);
 const all = sel => [...document.querySelectorAll(sel)];
-const groups = {all:'All pictures',art:'Yeeps artwork',gadgets:'Custom gadgets',reskins:'Custom reskins',irl:'IRL art',family:'Family pictures'};
+const groups = {all:'All pictures',art:'Artwork',gadgets:'Custom gadgets',reskins:'Custom reskins',family:'Family pictures'};
+// Keep older handmade art in its original location and show it under Artwork.
+const artKey=key=>key==='irl'?'art':key;
 const original = [
   {src:'pins/family/Family%20portrait.webp',key:'family',title:'Family portrait',alt:'Mother and four Yeeps posing together in the snowy plaza'},
   {src:'round.webp',key:'art',title:'One more round',alt:'Mother clutching a controller and asking for one more round',sticker:true},
   {src:'ice.webp',key:'family',title:'Snow day',alt:'Sunny in a blue snow dress and red bow in Yeeps'},
-  {src:'costume.webp',key:'irl',title:'Candy stash',alt:'Cutaway design for our real-life blue Yeep costume with a hidden candy pouch'},
+  {src:'costume.webp',key:'art',title:'Candy stash',alt:'Cutaway design for our real-life blue Yeep costume with a hidden candy pouch'},
   {src:'approved.webp',key:'art',title:'Mom approved',alt:'Mother giving a thumbs up with a green check mark',sticker:true}
 ];
 const ns='http://www.w3.org/2000/svg';
@@ -90,15 +92,15 @@ async function loadGallery(){
     for(let path of files){
       const match=/^\/pins\/(art|gadgets|reskins|irl|family)\/([^/]+)\.(jpe?g|webp|png|avif)$/i.exec(path);
       if(!match)continue;
-      const key=match[1],title=match[2].replace(/^\d{13}--/,'').replace(/[_-]+/g,' ').trim()||groups[key];
-      added.push({src:'pins/'+key+'/'+encodeURIComponent(match[2]+'.'+match[3]),key,title,alt:title});
+      const folder=match[1],key=artKey(folder.toLowerCase()),title=match[2].replace(/^\d{13}--/,'').replace(/[_-]+/g,' ').trim()||groups[key];
+      added.push({src:'pins/'+folder+'/'+encodeURIComponent(match[2]+'.'+match[3]),key,title,alt:title});
     }
     entries=added.concat(original.slice(1));render();
   }catch{ $('#status').textContent='Showing the original pictures. Reload to check for newer ones.' }
   const shared=await community;
   if(Array.isArray(shared)&&shared.length){
-    const approved=shared.filter(p=>p&&/^[0-9a-f-]{36}$/.test(p.id)&&Object.hasOwn(groups,p.key)&&p.key!=='all'&&typeof p.title==='string').map(p=>({
-      key:p.key,src:fanAPI+'?image='+p.id,title:p.title,by:p.by,alt:p.title,award:/^20\d{2}-(0[1-9]|1[0-2])$/.test(p.award)?p.award:null
+    const approved=shared.filter(p=>p&&/^[0-9a-f-]{36}$/.test(p.id)&&Object.hasOwn(groups,artKey(p.key))&&p.key!=='all'&&typeof p.title==='string').map(p=>({
+      key:artKey(p.key),src:fanAPI+'?image='+p.id,title:p.title,by:p.by,alt:p.title,award:/^20\d{2}-(0[1-9]|1[0-2])$/.test(p.award)?p.award:null
     }));
     entries=approved.concat(entries);render();
     hallOfFame.update(approved.filter(p=>p.award));
@@ -137,7 +139,7 @@ function render(){
   all('.filters button').forEach(b=>b.setAttribute('aria-pressed',String(filter===b.dataset.key)));
   $('.empty').hidden=shown.length>0;$('.pages').hidden=count<=1;
   $('#count').textContent='Fridge '+(page+1)+' of '+count;
-  $('#status').textContent=shown.length+' pictures in '+groups[filter]+'. Set '+(page+1)+' of '+count+'.';
+  $('#status').textContent=shown.length+(shown.length===1?' picture in ':' pictures in ')+groups[filter]+'. Set '+(page+1)+' of '+count+'.';
   $('#reset').disabled=!shown.length;
   $('#shuffle').disabled=$('.bottom .handle').disabled=shown.length-page*capacity<2;
   const batch=shown.slice(page*capacity,(page+1)*capacity);

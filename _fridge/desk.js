@@ -36,7 +36,7 @@ function paint(){
     img.alt=row.title;img.src='/api/review?image='+encodeURIComponent(row.id)+(live?'&pinned=1':'');
     el('.preview').onclick=()=>{$('#enlarge img').src=img.src;$('#enlarge').showModal()};
     el('small').textContent=(live?'Pinned ':'Sent ')+new Date(row.created).toLocaleString();
-    title.value=row.title;by.value=row.by;key.value=row.key;
+    title.value=row.title;by.value=row.by;key.value=row.key==='irl'?'art':row.key;
     title.disabled=by.disabled=key.disabled=el('.approve').hidden=live;
     if(live&&['gadgets','reskins'].includes(row.key)){
       const month=el('.month'),give=el('.award');

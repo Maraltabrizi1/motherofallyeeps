@@ -7,7 +7,7 @@ const hallOfFame=(()=>{
     note:'Every month, Mother picks one custom gadget or reskin. The winning creation gets a golden magnet on the fridge and a frame in this hall.'
   };
   const judge={
-    id:'mother',title:'Mother of All Yeeps',credit:'Meet your judge',src:'mother.webp',
+    id:'mother',title:'Mother of All Yeeps',credit:'Meet your judge',src:'mother.webp?v=2',
     note:'“Show me the gadget I didn’t know I needed, or a reskin so funny I have to try it.”'
   };
   const entry={
