@@ -32,23 +32,24 @@ $('#theme').onclick=()=>theme(!document.body.classList.contains('night'));
 let entries=original, filter='all', page=0, shown=[], cards=[], focusIndex=0, topZ=10, drag, fetched=false;
 const capacity=12;
 // One row on the freezer, then up to three rows on the lower door.
-// Each slot includes room for the magnet and stays clear of the handles.
+// The invitation always has its own spot. A full fridge uses four slots
+// across the row below the handles so all twelve pictures still fit.
 function pinLayout(total){
   const rows=[
     [], [1], [1,1], [1,2], [2,2], [1,2,2], [2,2,2],
-    [2,3,2], [2,3,3], [3,3,3], [2,3,3,2], [3,3,3,2], [3,3,3,3]
+    [2,3,2], [2,3,3], [3,3,3], [2,3,3,2], [3,3,3,2], [3,3,3,3], [3,3,4,3]
   ][total];
   const levels=[[],[16.7],[16.7,60],[16.7,46.5,77],[16.7,42.6,63.8,85]][rows.length];
-  const turns=[-5,5,-4,6,-6,4,5,-4,6,-5,4,-5];
+  const turns=[-5,5,-4,6,-6,4,5,-4,6,-5,4,-5,5];
   const spots=[];
   rows.forEach((n,row)=>{
-    const centers=[[],[54],[35.6,73.2],[29.8,55.2,80.6]][n];
-    const size=n===3||rows.length===4?21.4:n===1?30:29.4;
+    const centers=[[],[54],[35.6,73.2],[29.8,55.2,80.6],[15.8,38.6,61.4,84.2]][n];
+    const size=total===1?38:n===4?19.6:n===3||rows.length===4?21.4:n===1?30:29.4;
     centers.forEach(x=>spots.push({x,y:levels[row],width:size,angle:turns[spots.length]*(size<25 ? .68 : 1)}));
   });
   return spots;
 }
-const filters=$('.filters'), board=$('.pins'), light=$('#lightbox'), desk=$('#desk');
+const filters=$('.filters'), board=$('.pins'), invite=$('.pin-invite'), light=$('#lightbox'), desk=$('#desk');
 const fan=$('#fan'),fanAPI='https://motherofallyeeps-fridge.vercel.app/api/fridge';
 const awardRoutes={'#submit-gadget':'gadgets','#submit-reskin':'reskins'};
 let hallHash='#hall';
@@ -120,8 +121,8 @@ function place(b,x,y,angle){
   b.style.left=x+'%';b.style.top=y+'%';b.style.setProperty('--turn',angle+'deg');
 }
 function arrange(shuffle=false){
-  const note=board.querySelector('.pin-invite');
-  const points=pinLayout(cards.length+(note?1:0));
+  const magnets=[...cards,invite];
+  const points=pinLayout(magnets.length);
   if(shuffle){
     for(let i=cards.length-1;i>0;i--){
       const j=Math.floor(Math.random()*(i+1));
@@ -131,7 +132,6 @@ function arrange(shuffle=false){
       [points[0],points[1]]=[points[1],points[0]];
     }
   }
-  const magnets=note?[...cards,note]:cards;
   magnets.forEach((el,i)=>{
     const {x,y,width,angle}=points[i];
     el.style.zIndex=i+1;
@@ -146,7 +146,7 @@ function render(){
   shown=entries.filter(p=>filter==='all'||p.key===filter);
   const count=Math.max(1,Math.ceil(shown.length/capacity));page=Math.min(page,count-1);
   all('.filters button').forEach(b=>b.setAttribute('aria-pressed',String(filter===b.dataset.key)));
-  $('.empty').hidden=shown.length>0;$('.pages').hidden=count<=1;
+  $('.pages').hidden=count<=1;
   $('#count').textContent='Fridge '+(page+1)+' of '+count;
   $('#status').textContent=shown.length+(shown.length===1?' picture in ':' pictures in ')+groups[filter]+'. Set '+(page+1)+' of '+count+'.';
   $('#reset').disabled=!shown.length;
@@ -166,13 +166,6 @@ function render(){
     addMoving(b,()=>showPhoto(page*capacity+i));
     board.append(b);cards.push(b);
   });
-  if(batch.length&&batch.length<capacity){
-    const invite=document.createElement('a');
-    invite.href='#submit';invite.className='pin pin-invite';
-    invite.setAttribute('aria-label','Pin yours! Submit a picture to Mother’s Fridge');
-    invite.innerHTML='<i></i><svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 6v20M6 16h20"/></svg><span>Pin yours!</span>';
-    board.append(invite);
-  }
   arrange();
 }
 function moveCard(b,x,y){

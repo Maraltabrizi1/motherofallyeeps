@@ -16,10 +16,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Caveat:wght@700&family=Lilita+One&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 <link rel="stylesheet" href="hall.css?v=6">
 <script src="hall.js?v=6" defer></script>
-<script src="site.js?v=9" defer></script>
+<script src="site.js?v=10" defer></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -91,7 +91,10 @@ Watch on YouTube<svg class="icon"><use href="#diagonal"/></svg></a>
 <div class="door top"><button class="handle" aria-label="Open the freezer for a surprise" title="What’s in the freezer?"></button></div>
 <div class="door bottom"><button class="handle" aria-label="Shuffle magnets" title="Shuffle magnets"></button></div>
 <div class="pins"></div>
-<div class="empty" hidden><img src="peek.webp" alt=""><strong>Saving this spot!</strong><p>Mother hasn’t pinned anything here yet.</p></div>
+<a class="pin pin-invite" href="#submit" aria-label="Pin yours! Submit a picture to Mother’s Fridge">
+  <i></i><svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 6v20M6 16h20"/></svg>
+  <span>Pin yours!</span>
+</a>
 </div>
 <span id="status" class="sr" role="status"></span>
 </section>

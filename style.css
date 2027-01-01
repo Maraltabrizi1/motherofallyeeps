@@ -34,7 +34,7 @@ header {
   background:linear-gradient(#29755e,#205b50);box-shadow:inset 0 3px #42916f,inset 0 -5px #143d3c,0 3px 0 #16283955;
 }
 .night header{background:#163e3c;box-shadow:inset 0 -5px #0d262d,0 3px 0 #14243865}
-.brand,nav,.big,.filters button,.text-btn,.mini,.send-art,.pages,.drop span,.empty strong,h1,h2,h3 {
+.brand,nav,.big,.filters button,.text-btn,.mini,.send-art,.pages,.drop span,h1,h2,h3 {
   font-family:var(--display);font-weight:400;
 }
 .brand{font-size:clamp(22px,2.07vw,33px);letter-spacing:.005em;gap:11px;text-shadow:0 3px #123446}
@@ -169,7 +169,7 @@ button:disabled{opacity:.58;cursor:default}
 .pin.sticker>img{aspect-ratio:1;object-fit:contain}
 .pin:hover,.pin:focus-visible,.pin.drag{transform:translate(-50%,-50%) rotate(0deg) scale(1.06)}
 .pin.drag{transition:none;cursor:grabbing;filter:drop-shadow(0 1.5cqw 2cqw #33525e57)}
-.empty{position:absolute;inset:50% 8% auto 13%;text-align:center;color:var(--ink)}.empty img{width:24%;margin:0 auto 10px}.empty strong{font-size:1.5em}
+.pins:empty + .pin-invite{font-size:6.1cqw}
 dialog{background:var(--paper);color:var(--ink);border:var(--edge);border-radius:19px;box-shadow:inset 0 0 0 5px #ffda89,0 6px var(--ink),0 14px 60px #10243954;padding:22px;max-width:min(90vw,850px);max-height:90svh;overscroll-behavior:contain}
 dialog::backdrop{background:rgba(7,31,49,.7);backdrop-filter:blur(6px)}
 body:has(dialog[open]){overflow:hidden}
