@@ -7,7 +7,7 @@ const hallOfFame=(()=>{
     note:find('#award-description').textContent
   };
   const judge={
-    id:'mother',title:'Mother of All Yeeps',credit:'Meet your judge',src:'mother.webp?v=3',
+    id:'mother',title:'Mother of All Yeeps',credit:'Meet your judge',src:'mother.webp?v=4',
     note:'“Show me the gadget I didn’t know I needed, or a reskin so funny I have to try it.”'
   };
   const entry={
